@@ -51,6 +51,17 @@ UI::UI() {
     addInputBox(15, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(180, 208, 242));
     addInputBox(16, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(180, 208, 242));
 
+    consolebox.rect = sf::FloatRect({x, UILayout::PANEL_GAP + 17 * UILayout::CONSOLE_GAP}, {UILayout::CONSOLE_WIDTH, UILayout::CONSOLE_HEIGHT});
+    consolebox.title = "Console";
+    consolebox.color = sf::Color(111,111,111);
+
+    log("1");
+    log("2");
+    log("3");
+    log("4");
+    log("5");
+    log("6");
+
     if (!font.openFromFile("assets/OpenSans-Regular.ttf")) {
         throw std::runtime_error("Failed to load both fonts!");
     }
@@ -174,11 +185,39 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
     }   
 }
 
+void UI::drawConsoleBox(sf::RenderWindow& window) {
+    sf::RectangleShape box(consolebox.rect.size);
+    box.setPosition(consolebox.rect.position);
+    box.setFillColor(consolebox.color);
+    window.draw(box);
+
+    const float x = consolebox.rect.position.x;
+    const float y = consolebox.rect.position.y;
+    sf::Text label(font, consolebox.title, 15);
+    label.setPosition({x, y});
+    label.setFillColor(sf::Color::Black);
+    window.draw(label);
+}
+
 void UI::draw(sf::RenderWindow& window, const AppState& appState) {
     drawButtons(window);
     drawTextBoxes(window, appState);
     drawInputBoxes(window);
+    drawConsoleBox(window);
 }
+
+void UI::log(const std::string& message) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
+    }
+    std::cout << "Adding: " << message << '\n';
+    consoleOutput.push_back(message);
+
+    for (const auto& i : consoleOutput) {
+        std::cout << i;
+    }
+}
+
 
 UiAction UI::handleClick(sf::Vector2i pos) {
     for (const Button& b : buttonList) {

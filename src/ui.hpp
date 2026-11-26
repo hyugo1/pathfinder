@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <deque>
 #include "algorithms.hpp"
 #include "appstate.hpp"
 #include "input.hpp"
@@ -23,6 +24,8 @@ namespace UILayout {
     constexpr float CONSOLE_WIDTH = PANEL_WIDTH - 20.0f;
     constexpr float CONSOLE_HEIGHT = 100.0f;
     constexpr float CONSOLE_GAP = 50.0f;
+
+    constexpr int MAX_LOG_LINES = 3;
 }
 
 enum class UiAction {
@@ -87,12 +90,24 @@ class UI {
 
         InputLabel focusedInput = InputLabel::None;
 
+
+        struct ConsoleBox {
+            sf::FloatRect rect;
+            std::string title;
+            sf::Color color;
+        };
+
+        ConsoleBox consolebox;
+        std::deque<std::string> consoleOutput;
+
     public:
         UI();
         void drawButtons(sf::RenderWindow& window);
         void drawTextBoxes(sf::RenderWindow& window, const AppState& appState);
         void drawInputBoxes(sf::RenderWindow& window);
+        void drawConsoleBox(sf::RenderWindow& window);
         void draw(sf::RenderWindow& window, const AppState& appState);
+        void log(const std::string& message);
         UiAction handleClick(sf::Vector2i pos);
         InputLabel handleInputBoxClick(sf::Vector2i pos);
         void handleTyping(char32_t c);
