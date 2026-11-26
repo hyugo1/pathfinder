@@ -8,17 +8,22 @@
 #include "appstate.hpp"
 #include "input.hpp"
 
-constexpr int PANEL_WIDTH = 200;
+namespace UILayout {
+    constexpr int PANEL_WIDTH = 250;
+    constexpr int PANEL_GAP = 10;
+    
+    constexpr float BUTTON_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float BUTTON_HEIGHT = 40.0f;
+    constexpr float BUTTON_GAP = 50.0f;
 
-constexpr int PANEL_SPACE = 10;
+    constexpr float TEXTBOX_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float TEXTBOX_HEIGHT = 40.0f;
+    constexpr float TEXTBOX_GAP = 50.0f;
 
-constexpr float BUTTON_WIDTH = 180.0f;
-constexpr float BUTTON_HEIGHT = 40.0f;
-constexpr float BUTTON_SPACE = 50.0f;
-
-constexpr float TEXTBOX_WIDTH = 180.0f;
-constexpr float TEXTBOX_HEIGHT = 40.0f;
-constexpr float TEXTBOX_SPACE = 50.0f;
+    constexpr float CONSOLE_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float CONSOLE_HEIGHT = 100.0f;
+    constexpr float CONSOLE_GAP = 50.0f;
+}
 
 enum class UiAction {
     None,

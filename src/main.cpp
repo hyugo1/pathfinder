@@ -15,7 +15,7 @@ void runApp(AppState& appState) {
     } else {
         bool threadedMode = chooseThreadedMode();
         sf::RenderWindow window(
-            sf::VideoMode({COLS * CELL_SIZE + PANEL_WIDTH, ROWS * CELL_SIZE}),
+            sf::VideoMode({COLS * CELL_SIZE + UILayout::PANEL_WIDTH, ROWS * CELL_SIZE}),
             "Pathfinding Visualizer"
         );
         runGuiMode(appState, window, threadedMode);

@@ -15,10 +15,10 @@
 #include <optional>
 
 UI::UI() {
-    const float x = COLS * CELL_SIZE + PANEL_SPACE;
+    const float x = COLS * CELL_SIZE + UILayout::PANEL_GAP;
     auto addButton = [&](int row, std::string text, UiAction action, sf::Color color) {
         buttonList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * BUTTON_SPACE}, {BUTTON_WIDTH, BUTTON_HEIGHT}), text, action, color);
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::BUTTON_GAP}, {UILayout::BUTTON_WIDTH, UILayout::BUTTON_HEIGHT}), text, action, color);
     };
 
     addButton(0, "Clear", UiAction::Clear, sf::Color(240, 250, 130));
@@ -33,23 +33,23 @@ UI::UI() {
 
     auto addTextBox = [&](int row, std::string text, StatType s, sf::Color color) {
         textboxList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * TEXTBOX_SPACE}, {TEXTBOX_WIDTH, TEXTBOX_HEIGHT}), text, s, color);
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), text, s, color);
     };
 
-    addTextBox(10, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
-    addTextBox(11, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
-    addTextBox(12, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
-    addTextBox(13, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
+    addTextBox(8, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
+    addTextBox(9, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
+    addTextBox(10, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
+    addTextBox(11, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
 
     auto addInputBox = [&](int row, std::string placeholder, std::string inputtext, InputLabel i, sf::Color color) {
         inputboxList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * TEXTBOX_SPACE}, {TEXTBOX_WIDTH, TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
     };
 
-    addInputBox(16, "Seed: ", "", InputLabel::Seed, sf::Color(180, 208, 242));
-    addInputBox(17, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(180, 208, 242));
-    addInputBox(18, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(180, 208, 242));
-    addInputBox(19, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(180, 208, 242));
+    addInputBox(13, "Seed: ", "", InputLabel::Seed, sf::Color(180, 208, 242));
+    addInputBox(14, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(180, 208, 242));
+    addInputBox(15, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(180, 208, 242));
+    addInputBox(16, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(180, 208, 242));
 
     if (!font.openFromFile("assets/OpenSans-Regular.ttf")) {
         throw std::runtime_error("Failed to load both fonts!");
