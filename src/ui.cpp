@@ -193,10 +193,19 @@ void UI::drawConsoleBox(sf::RenderWindow& window) {
 
     const float x = consolebox.rect.position.x;
     const float y = consolebox.rect.position.y;
-    sf::Text label(font, consolebox.title, 15);
-    label.setPosition({x, y});
-    label.setFillColor(sf::Color::Black);
-    window.draw(label);
+    sf::Text title(font, consolebox.title, 15);
+    title.setPosition({x, y});
+    title.setFillColor(sf::Color::Black);
+    window.draw(title);
+
+    int margin = 20;
+    for (int i {0}; i < consoleOutput.size(); ++i) {
+        sf::Text inputtext(font, consoleOutput[i], 15);
+        inputtext.setPosition({x + 30, y + margin});
+        margin+=15;
+        inputtext.setFillColor(sf::Color::Black);
+        window.draw(inputtext);    
+    }
 }
 
 void UI::draw(sf::RenderWindow& window, const AppState& appState) {
