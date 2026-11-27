@@ -151,7 +151,7 @@ void clearAll(AppState& appState, AnimationState& animationState) {
     ++appState.latestVersion; 
 }
 
-void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action) {
+void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui) {
     switch (action) {
         case UiAction::Clear:
             clearAll(appState, animationState);
@@ -159,6 +159,7 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
         case UiAction::Generate: {
             if (!generationState.seed) break;
             appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
+            ui.log("Generating new grid...\n");
             auto [start, end] = findStartAndEndPositions(appState.grid);
             appState.start = start;
             appState.end = end;
@@ -171,24 +172,28 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
         }
         case UiAction::SelectDFS:
             printAlgorithmName(Algorithm::DFS);
+            ui.log("Selecting DFS\n");
             appState.chosenAlgo = Algorithm::DFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectBFS:
             printAlgorithmName(Algorithm::BFS);
+            ui.log("Selecting BFS\n");
             appState.chosenAlgo = Algorithm::BFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectAStar:
             printAlgorithmName(Algorithm::AStar);
+            ui.log("Selecting A star\n");
             appState.chosenAlgo = Algorithm::AStar;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectDijkstra:
             printAlgorithmName(Algorithm::Dijkstra);
+            ui.log("Selecting Dijkstra\n");
             appState.chosenAlgo = Algorithm::Dijkstra;
             appState.gridChanged = true;
             appState.statsRequested = true;
@@ -214,7 +219,7 @@ void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationStat
         if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mousePressed->button == sf::Mouse::Button::Left) {
                 UiAction action = ui.handleClick(mousePressed->position);
-                applyUiAction(appState, animationState, generationState, action);
+                applyUiAction(appState, animationState, generationState, action, ui);
                 ui.handleInputBoxClick(mousePressed->position);
             }
         }

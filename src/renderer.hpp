@@ -15,7 +15,7 @@ void processWorkerResult(AppState& appState, AnimationState& animationState, Sea
 void processGridChanges(AppState& appState, AnimationState& animationState, bool threadedMode
 , SearchWorker& worker);
 void clearAll(AppState& appState, AnimationState& animationState);
-void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action);
+void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui);
 void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState
 & animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui);
 void renderGUI(sf::RenderWindow& window, const AppState& appState, const AnimationState& animationState);
