@@ -230,7 +230,10 @@ sf::RenderWindow createWindow() {
 
     const sf::Vector2u windowSize {static_cast<unsigned>(logical.x * scale), static_cast<unsigned>(logical.y * scale)};
 
-    sf::RenderWindow window(sf::VideoMode(windowSize), "Pathfinding Visualizer");
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 4;
+    sf::RenderWindow window(sf::VideoMode(windowSize), "Pathfinding Visualizer",
+                            sf::Style::Default, sf::State::Windowed, settings);
     window.setView(makeLetterboxView(windowSize, sf::Vector2f(logical)));
     return window;
 }
@@ -294,7 +297,7 @@ void renderGUI(sf::RenderWindow& window, const AppState& appState, const Animati
             setCellColor(cell, appState.grid[row][col], animationState, row, col);
 
             cell.setOutlineThickness(1);
-            cell.setOutlineColor(sf::Color(200, 200, 200));
+            cell.setOutlineColor(sf::Color(225, 227, 239));
 
             window.draw(cell);
         }
@@ -320,7 +323,7 @@ void runGuiMode(AppState& appState, bool threadedMode) {
         processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, logicalSize);
 
         // --- RENDER ---
-        window.clear(sf::Color::White);
+        window.clear(sf::Color(244, 246, 250));
 
         renderGUI(window, appState, animationState);
         ui.draw(window, appState);

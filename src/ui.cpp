@@ -22,11 +22,11 @@ UI::UI() {
     };
 
     addButton(0, "Clear", UiAction::Clear, sf::Color(220, 227, 235));
-    addButton(1, "Generate", UiAction::Generate, sf::Color(57, 180, 197));
-    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(184, 220, 197));
-    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(184, 220, 197));
-    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(184, 220, 197));
-    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(184, 220, 197));
+    addButton(1, "Generate", UiAction::Generate, sf::Color(52, 199, 140));
+    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(186, 224, 253));
+    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(186, 224, 253));
+    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(186, 224, 253));
+    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(186, 224, 253));
     addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(214, 197, 234));
     // addButton(7, "Seed Lock", UiAction::ToggleSeedLock, sf::Color(240, 86,  230));
 
