@@ -30,26 +30,26 @@ UI::UI() {
     addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(214, 197, 234));
     // addButton(7, "Seed Lock", UiAction::ToggleSeedLock, sf::Color(240, 86,  230));
 
+    auto addInputBox = [&](int row, std::string placeholder, std::string inputtext, InputLabel i, sf::Color color) {
+        inputboxList.emplace_back(
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
+    };
+
+    addInputBox(8, "Seed: ", "", InputLabel::Seed, sf::Color(220, 232, 245));
+    addInputBox(9, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(220, 232, 245));
+    addInputBox(10, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(220, 232, 245));
+    addInputBox(11, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(220, 232, 245));
 
     auto addTextBox = [&](int row, std::string text, StatType s, sf::Color color) {
         textboxList.emplace_back(
             sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), text, s, color);
     };
 
-    addTextBox(8, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
-    addTextBox(9, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
-    addTextBox(10, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
-    addTextBox(11, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
+    addTextBox(13, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
+    addTextBox(14, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
+    addTextBox(15, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
+    addTextBox(16, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
 
-    auto addInputBox = [&](int row, std::string placeholder, std::string inputtext, InputLabel i, sf::Color color) {
-        inputboxList.emplace_back(
-            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
-    };
-
-    addInputBox(13, "Seed: ", "", InputLabel::Seed, sf::Color(180, 208, 242));
-    addInputBox(14, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(180, 208, 242));
-    addInputBox(15, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(180, 208, 242));
-    addInputBox(16, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(180, 208, 242));
 
     consolebox.rect = sf::FloatRect({x, UILayout::PANEL_GAP + 17 * UILayout::CONSOLE_GAP}, {UILayout::CONSOLE_WIDTH, UILayout::CONSOLE_HEIGHT});
     consolebox.title = "Console";
@@ -84,6 +84,8 @@ void UI::drawButtons(sf::RenderWindow& window) {
         }
 
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
         
         sf::Text label(font, labelText, 15); 
         label.setFillColor(sf::Color::Black);
@@ -105,6 +107,8 @@ void UI::drawTextBoxes(sf::RenderWindow& window, const AppState& appState) {
         sf::Color color = t.color;
         std::string labelText = t.text;
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
         
         switch(t.statType) {
             case StatType::AlgorithmName:
@@ -143,7 +147,18 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
         std::string placeholder = i.placeholder;
         std::string inputText = i.inputtext;
         InputLabel inputLabel = i.label;
+        sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+
+        if (i.rect.contains(static_cast<sf::Vector2f>(mousePos))) {
+            //make color lighter
+            color.r = std::min(255, color.r + 40);
+            color.g = std::min(255, color.g + 40);
+            color.b = std::min(255, color.b + 40);
+        }
+
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
 
         switch(inputLabel) {
              case InputLabel::Seed:
@@ -178,11 +193,14 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
         window.draw(label);
     }   
 }
-
 void UI::drawConsoleBox(sf::RenderWindow& window) {
     sf::RectangleShape box(consolebox.rect.size);
+
     box.setPosition(consolebox.rect.position);
     box.setFillColor(consolebox.color);
+    box.setOutlineThickness(1);
+    box.setOutlineColor(sf::Color(200, 200, 200));
+
     window.draw(box);
 
     const float x = consolebox.rect.position.x;
