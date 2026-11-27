@@ -54,10 +54,11 @@ void handleKeyboardEvent(AppState& appState, AnimationState& animationState, Gen
     }
 }
 
-void handleMouseEvent(AppState& appState, AnimationState& animationState, const std::optional<sf::Event>& event) {
+void handleMouseEvent(AppState& appState, AnimationState& animationState, const std::optional<sf::Event>& event, const sf::RenderWindow& window) {
     if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-        int col = mousePressed->position.x / CELL_SIZE;
-        int row = mousePressed->position.y / CELL_SIZE;
+        sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
+        int col = static_cast<int>(world.x) / CELL_SIZE;
+        int row = static_cast<int>(world.y) / CELL_SIZE;
 
         if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
             switch (mousePressed->button) {
@@ -216,20 +217,61 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
     }
 }
 
-void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui) {
+sf::Vector2u logicalWindowSize() {
+    return {COLS * CELL_SIZE + UILayout::PANEL_WIDTH, ROWS * CELL_SIZE};
+}
+
+sf::RenderWindow createWindow() {
+    const sf::Vector2u logical = logicalWindowSize();
+    const sf::Vector2u desktop = sf::VideoMode::getDesktopMode().size;
+
+    //leave room for taskbar / title bar; never upscale past 1:1
+    const float scale = std::min({desktop.x * 0.9f / logical.x, desktop.y * 0.85f / logical.y, 1.f});
+
+    const sf::Vector2u windowSize {static_cast<unsigned>(logical.x * scale), static_cast<unsigned>(logical.y * scale)};
+
+    sf::RenderWindow window(sf::VideoMode(windowSize), "Pathfinding Visualizer");
+    window.setView(makeLetterboxView(windowSize, sf::Vector2f(logical)));
+    return window;
+}
+
+sf::View makeLetterboxView(sf::Vector2u windowSize, sf::Vector2f logicalSize) {
+    sf::View view(sf::FloatRect({0.f, 0.f}, logicalSize));
+
+    float windowRatio  = static_cast<float>(windowSize.x) / windowSize.y;
+    float logicalRatio = logicalSize.x / logicalSize.y;
+
+    float sizeX = 1.f, sizeY = 1.f, posX = 0.f, posY = 0.f;
+    if (windowRatio > logicalRatio) {
+        sizeX = logicalRatio / windowRatio;
+        posX  = (1.f - sizeX) / 2.f;
+    } else {
+        sizeY = windowRatio / logicalRatio;
+        posY  = (1.f - sizeY) / 2.f;
+    }
+    view.setViewport(sf::FloatRect({posX, posY}, {sizeX, sizeY}));
+    return view;
+}
+
+void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui, sf::Vector2f logicalSize) {
     while (const std::optional<sf::Event> event = window.pollEvent()) {
         if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mousePressed->button == sf::Mouse::Button::Left) {
-                UiAction action = ui.handleClick(mousePressed->position);
+                sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
+                sf::Vector2i logicalPos = static_cast<sf::Vector2i>(world);
+                UiAction action = ui.handleClick(logicalPos);
                 applyUiAction(appState, animationState, generationState, action, ui);
-                ui.handleInputBoxClick(mousePressed->position);
+                ui.handleInputBoxClick(logicalPos);
             }
         }
-        if (event->is<sf::Event::Closed>()) {
+        if (event->is<sf::Event::Closed>())
             window.close();
-        }
+
+        if (const auto* resized = event->getIf<sf::Event::Resized>())
+            window.setView(makeLetterboxView(resized->size, sf::Vector2f(logicalWindowSize())));
+
         handleKeyboardEvent(appState, animationState, generationState, event, window);
-        handleMouseEvent(appState, animationState, event);
+        handleMouseEvent(appState, animationState, event, window);
         handleTextInputEvent(appState, generationState, event, ui);
     }
 
@@ -259,17 +301,23 @@ void renderGUI(sf::RenderWindow& window, const AppState& appState, const Animati
     }
 }
 
-void runGuiMode(AppState& appState, sf::RenderWindow& window, bool threadedMode) {
+void runGuiMode(AppState& appState, bool threadedMode) {
     
     AnimationState animationState;
     GenerationSettings generationState;    
     SearchWorker worker;
     UI ui;
     ui.log("Welcome to the pathfinder!\n");
+    sf::RenderWindow window = createWindow();
 
     while (window.isOpen()) {
+        const sf::Vector2f logicalSize{
+            static_cast<float>(COLS * CELL_SIZE + UILayout::PANEL_WIDTH),
+            static_cast<float>(ROWS * CELL_SIZE)
+        };
+
         // --- EVENT ---
-        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui);
+        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, logicalSize);
 
         // --- RENDER ---
         window.clear(sf::Color::White);

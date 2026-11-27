@@ -67,7 +67,7 @@ void UI::drawButtons(sf::RenderWindow& window) {
         box.setPosition(b.rect.position);
         sf::Color color = b.color;
         std::string labelText = b.text;
-        sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+        sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
         
         if (b.rect.contains(static_cast<sf::Vector2f>(mousePos))) {
             //make color lighter
@@ -147,7 +147,7 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
         std::string placeholder = i.placeholder;
         std::string inputText = i.inputtext;
         InputLabel inputLabel = i.label;
-        sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+        sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
         if (i.rect.contains(static_cast<sf::Vector2f>(mousePos))) {
             //make color lighter

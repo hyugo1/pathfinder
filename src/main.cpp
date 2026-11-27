@@ -9,16 +9,10 @@
 #include "ui.hpp"
 
 void runApp(AppState& appState) {
-    int choice = askForModeChoice();
-    if (choice == 1) {
+    if (askForModeChoice() == 1) {
         runTerminalMode(appState);
     } else {
-        bool threadedMode = chooseThreadedMode();
-        sf::RenderWindow window(
-            sf::VideoMode({COLS * CELL_SIZE + UILayout::PANEL_WIDTH, ROWS * CELL_SIZE}),
-            "Pathfinding Visualizer"
-        );
-        runGuiMode(appState, window, threadedMode);
+        runGuiMode(appState, chooseThreadedMode());
     }
 }
 
