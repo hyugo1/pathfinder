@@ -155,6 +155,7 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
     switch (action) {
         case UiAction::Clear:
             clearAll(appState, animationState);
+            ui.log("Clearing grid.\n");
             break;
         case UiAction::Generate: {
             if (!generationState.seed) break;
@@ -172,33 +173,34 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
         }
         case UiAction::SelectDFS:
             printAlgorithmName(Algorithm::DFS);
-            ui.log("Selecting DFS\n");
+            ui.log("Selecting DFS.\n");
             appState.chosenAlgo = Algorithm::DFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectBFS:
             printAlgorithmName(Algorithm::BFS);
-            ui.log("Selecting BFS\n");
+            ui.log("Selecting BFS.\n");
             appState.chosenAlgo = Algorithm::BFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectAStar:
             printAlgorithmName(Algorithm::AStar);
-            ui.log("Selecting A star\n");
+            ui.log("Selecting A star.\n");
             appState.chosenAlgo = Algorithm::AStar;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectDijkstra:
             printAlgorithmName(Algorithm::Dijkstra);
-            ui.log("Selecting Dijkstra\n");
+            ui.log("Selecting Dijkstra.\n");
             appState.chosenAlgo = Algorithm::Dijkstra;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::ToggleDelay:
+            ui.log("Toggling delay.\n");
             if (THREAD_SLEEP_SECONDS == 2) {
                 std::cout << "Removing delay.\n";
                 THREAD_SLEEP_SECONDS = 0;
