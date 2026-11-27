@@ -332,21 +332,21 @@ void runGuiMode(AppState& appState, bool threadedMode) {
 
 void setCellColor(sf::RectangleShape& cell, CellType cellType, const AnimationState& animationState, int row, int col) {
     switch (cellType) {
-        case CellType::Open:  cell.setFillColor(sf::Color::White); break;
-        case CellType::Wall:  cell.setFillColor(sf::Color::Black); break;
-        case CellType::Path:  cell.setFillColor(sf::Color::Yellow); break;
-        case CellType::Explored:  cell.setFillColor(sf::Color::Cyan); break;
-        case CellType::Start: cell.setFillColor(sf::Color::Green); break;
-        case CellType::End:   cell.setFillColor(sf::Color::Blue); break;
-        case CellType::Mud:   cell.setFillColor(sf::Color(139, 69, 19)); break; // Brown
-        case CellType::Water: cell.setFillColor(sf::Color(0, 191, 255)); break; // Deep Sky Blue
+        case CellType::Open:  cell.setFillColor(sf::Color(255, 255, 255)); break;
+        case CellType::Wall:  cell.setFillColor(sf::Color(41, 48, 61)); break;
+        case CellType::Path:  cell.setFillColor(sf::Color(255, 171, 64)); break;
+        case CellType::Explored:  cell.setFillColor(sf::Color(186, 224, 253)); break;
+        case CellType::Start: cell.setFillColor(sf::Color(52, 199, 140)); break;
+        case CellType::End:   cell.setFillColor(sf::Color(99, 102, 241)); break;
+        case CellType::Mud:   cell.setFillColor(sf::Color(166, 124, 92)); break;
+        case CellType::Water: cell.setFillColor(sf::Color(56, 189, 248)); break;
     }
 
     if (animationState.animatedGrid[row][col] && cellType != CellType::Start && cellType != CellType::End && cellType != CellType::Mud && cellType != CellType::Water && cellType != CellType::Wall) {
-        cell.setFillColor(sf::Color::Cyan);
+        cell.setFillColor(sf::Color(186, 224, 253));
     }
     
     if (animationState.animatedPath[row * COLS + col] && cellType != CellType::Start && cellType != CellType::End) {
-        cell.setFillColor(sf::Color::Red);
+        cell.setFillColor(sf::Color(255, 171, 64));
     }
 }
