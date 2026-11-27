@@ -55,12 +55,6 @@ UI::UI() {
     consolebox.title = "Console";
     consolebox.color = sf::Color(111,111,111);
 
-    log("1");
-    log("2");
-    log("3");
-    log("4");
-    log("5");
-    log("6");
 
     if (!font.openFromFile("assets/OpenSans-Regular.ttf")) {
         throw std::runtime_error("Failed to load both fonts!");
@@ -201,7 +195,7 @@ void UI::drawConsoleBox(sf::RenderWindow& window) {
     int margin = 20;
     for (int i {0}; i < consoleOutput.size(); ++i) {
         sf::Text inputtext(font, consoleOutput[i], 15);
-        inputtext.setPosition({x + 30, y + margin});
+        inputtext.setPosition({x + 20, y + margin});
         margin+=15;
         inputtext.setFillColor(sf::Color::Black);
         window.draw(inputtext);    
@@ -219,12 +213,46 @@ void UI::log(const std::string& message) {
     if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
         consoleOutput.pop_front();
     }
-    std::cout << "Adding: " << message << '\n';
     consoleOutput.push_back(message);
+}
 
-    for (const auto& i : consoleOutput) {
-        std::cout << i;
+void UI::logSeed(const std::string& message, unsigned int seed) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
     }
+    std::string newseed = std::to_string(seed);
+    std::string newMessage = message + newseed;
+    consoleOutput.push_back(newMessage);
+}
+
+void UI::logDouble(const std::string& message, GenerationSettings& generationState, InputLabel label) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
+    }
+
+    double value = 0.0;
+
+    switch (label) {
+        case InputLabel::WallDensity:
+            value = generationState.wallDensity;
+            break;
+
+        case InputLabel::MudBlobDensity:
+            value = generationState.mudCount;
+            break;
+
+        case InputLabel::WaterBlobDensity:
+            value = generationState.waterCount;
+            break;
+
+        default:
+            return;
+    }
+
+    std::ostringstream stream;
+    stream << std::fixed << std::setprecision(2) << value;
+
+    consoleOutput.push_back(message + stream.str());
 }
 
 
@@ -296,21 +324,26 @@ void UI::handleEnter(GenerationSettings& generationState) {
 
             if (!result) {
                 std::cout << "Please correct your input.\n";
+                log("Please correct your input.\n");
                 return;
             }
 
             switch(focusedInput) {
                 case InputLabel::Seed:
                     generationState.seed = std::get<unsigned int>(*result);
+                    logSeed("Entered seed: ", std::get<unsigned int>(*result));
                     break;
                 case InputLabel::WallDensity:
                     generationState.wallDensity = std::get<double>(*result);
+                    logDouble("Entered WallDensity: ", generationState, focusedInput);
                     break;
                 case InputLabel::MudBlobDensity:
                     generationState.mudCount = std::get<double>(*result);
+                    logDouble("Entered Mud Density: ", generationState, focusedInput);
                     break;
                 case InputLabel::WaterBlobDensity:
                     generationState.waterCount = std::get<double>(*result);
+                    logDouble("Entered Water Density: ", generationState, focusedInput);
                     break;
                 case InputLabel::None:
                     return;

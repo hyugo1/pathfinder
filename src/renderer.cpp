@@ -158,7 +158,6 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
             break;
         case UiAction::Generate: {
             if (!generationState.seed) break;
-
             appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
             auto [start, end] = findStartAndEndPositions(appState.grid);
             appState.start = start;
@@ -259,6 +258,7 @@ void runGuiMode(AppState& appState, sf::RenderWindow& window, bool threadedMode)
     GenerationSettings generationState;    
     SearchWorker worker;
     UI ui;
+    ui.log("Welcome to the pathfinder!\n");
 
     while (window.isOpen()) {
         // --- EVENT ---

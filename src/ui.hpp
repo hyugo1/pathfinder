@@ -108,6 +108,8 @@ class UI {
         void drawConsoleBox(sf::RenderWindow& window);
         void draw(sf::RenderWindow& window, const AppState& appState);
         void log(const std::string& message);
+        void logSeed(const std::string& message, unsigned int seed);
+        void logDouble(const std::string& message, GenerationSettings& generationState, InputLabel label);
         UiAction handleClick(sf::Vector2i pos);
         InputLabel handleInputBoxClick(sf::Vector2i pos);
         void handleTyping(char32_t c);
