@@ -21,13 +21,13 @@ UI::UI() {
             sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::BUTTON_GAP}, {UILayout::BUTTON_WIDTH, UILayout::BUTTON_HEIGHT}), text, action, color);
     };
 
-    addButton(0, "Clear", UiAction::Clear, sf::Color(240, 250, 130));
-    addButton(1, "Generate", UiAction::Generate, sf::Color(235, 91, 91));
-    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(86, 240, 114));
-    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(86, 240, 114));
-    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(86, 240, 114));
-    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(86, 240, 114));
-    addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(240, 86, 230));
+    addButton(0, "Clear", UiAction::Clear, sf::Color(220, 227, 235));
+    addButton(1, "Generate", UiAction::Generate, sf::Color(57, 180, 197));
+    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(184, 220, 197));
+    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(184, 220, 197));
+    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(184, 220, 197));
+    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(184, 220, 197));
+    addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(214, 197, 234));
     // addButton(7, "Seed Lock", UiAction::ToggleSeedLock, sf::Color(240, 86,  230));
 
 
@@ -53,7 +53,7 @@ UI::UI() {
 
     consolebox.rect = sf::FloatRect({x, UILayout::PANEL_GAP + 17 * UILayout::CONSOLE_GAP}, {UILayout::CONSOLE_WIDTH, UILayout::CONSOLE_HEIGHT});
     consolebox.title = "Console";
-    consolebox.color = sf::Color(111,111,111);
+    consolebox.color = sf::Color(38, 52, 69);
 
 
     if (!font.openFromFile("assets/OpenSans-Regular.ttf")) {
@@ -189,7 +189,7 @@ void UI::drawConsoleBox(sf::RenderWindow& window) {
     const float y = consolebox.rect.position.y;
     sf::Text title(font, consolebox.title, 15);
     title.setPosition({x, y});
-    title.setFillColor(sf::Color::Black);
+    title.setFillColor(sf::Color(255, 255, 255));
     window.draw(title);
 
     int margin = 20;
@@ -197,7 +197,7 @@ void UI::drawConsoleBox(sf::RenderWindow& window) {
         sf::Text inputtext(font, consoleOutput[i], 15);
         inputtext.setPosition({x + 20, y + margin});
         margin+=15;
-        inputtext.setFillColor(sf::Color::Black);
+        inputtext.setFillColor(sf::Color(220, 232, 245));
         window.draw(inputtext);    
     }
 }
