@@ -288,16 +288,17 @@ void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationStat
 }
 
 void renderGUI(sf::RenderWindow& window, const AppState& appState, const AnimationState& animationState) {
+    sf::RectangleShape cell({CELL_SIZE, CELL_SIZE});
+    cell.setOutlineThickness(1);
+    cell.setOutlineColor(sf::Color(10, 12, 18));
+    
     for (int row {0}; row < ROWS; ++row) {
         for (int col {0}; col < COLS; ++col) {
 
-            sf::RectangleShape cell({CELL_SIZE, CELL_SIZE});
             cell.setPosition({col * CELL_SIZE * 1.f, row * CELL_SIZE * 1.f});
 
             setCellColor(cell, appState.grid[row][col], animationState, row, col);
 
-            cell.setOutlineThickness(1);
-            cell.setOutlineColor(sf::Color(225, 227, 239));
 
             window.draw(cell);
         }
@@ -335,18 +336,18 @@ void runGuiMode(AppState& appState, bool threadedMode) {
 
 void setCellColor(sf::RectangleShape& cell, CellType cellType, const AnimationState& animationState, int row, int col) {
     switch (cellType) {
-        case CellType::Open:  cell.setFillColor(sf::Color(255, 255, 255)); break;
-        case CellType::Wall:  cell.setFillColor(sf::Color(41, 48, 61)); break;
+        case CellType::Open:  cell.setFillColor(sf::Color(222, 222, 222)); break;
+        case CellType::Wall:  cell.setFillColor(sf::Color(61, 72, 92)); break;
         case CellType::Path:  cell.setFillColor(sf::Color(255, 171, 64)); break;
-        case CellType::Explored:  cell.setFillColor(sf::Color(186, 224, 253)); break;
-        case CellType::Start: cell.setFillColor(sf::Color(52, 199, 140)); break;
+        case CellType::Explored:  cell.setFillColor(sf::Color(196, 181, 253)); break;
+        case CellType::Start: cell.setFillColor(sf::Color(16, 185, 129)); break;
         case CellType::End:   cell.setFillColor(sf::Color(99, 102, 241)); break;
         case CellType::Mud:   cell.setFillColor(sf::Color(166, 124, 92)); break;
         case CellType::Water: cell.setFillColor(sf::Color(56, 189, 248)); break;
     }
 
     if (animationState.animatedGrid[row][col] && cellType != CellType::Start && cellType != CellType::End && cellType != CellType::Mud && cellType != CellType::Water && cellType != CellType::Wall) {
-        cell.setFillColor(sf::Color(186, 224, 253));
+        cell.setFillColor(sf::Color(196, 181, 253));
     }
     
     if (animationState.animatedPath[row * COLS + col] && cellType != CellType::Start && cellType != CellType::End) {
