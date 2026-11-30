@@ -1,6 +1,7 @@
 #include "grid.hpp"
 #include <algorithm>
 #include <vector>
+#include <optional>
 
 int rowCount(const Grid& grid) {
     return static_cast<int>(grid.size());
@@ -10,16 +11,15 @@ int colCount(const Grid& grid) {
     return grid.empty() ? 0 : static_cast<int>(grid[0].size());
 }
 
-
-Position findCellPosition(const Grid& grid, CellType target) {
+std::optional<Position> findCellPosition(const Grid& grid, CellType target) {
     for (int r {0}; r < rowCount(grid); ++r) {
         for (int c {0}; c < colCount(grid); ++c) {
             if (grid[r][c] == target) {
-                return {r, c};
+                return Position{r, c};
             }
         }
     }
-    return {-1, -1};
+    return std::nullopt;
 }
 
 bool isInBounds(const Grid& grid, int row, int col) {
@@ -35,10 +35,13 @@ std::vector<std::vector<bool>> createVisitedGrid(int rows, int cols) {
     return std::vector<std::vector<bool>>(rows, std::vector<bool>(cols, false));
 }
 
-std::pair<Position, Position> findStartAndEndPositions(const Grid& grid) {
-    Position start = findCellPosition(grid, CellType::Start);
-    Position end = findCellPosition(grid, CellType::End);
-    return {start, end};
+std::optional<std::pair<Position, Position>> findStartAndEndPositions(const Grid& grid) {
+    auto start = findCellPosition(grid, CellType::Start);
+    auto end = findCellPosition(grid, CellType::End);
+    if (!start || !end) {
+        return std::nullopt;
+    }
+    return std::pair{*start, *end};
 }
 
 bool isGridEmpty(const Grid& grid) {

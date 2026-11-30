@@ -88,7 +88,9 @@ void runTerminalMode(AppState& appState) {
         return;
     }
 
-    auto [start, end] = findStartAndEndPositions(appState.grid);
+    auto positions = findStartAndEndPositions(appState.grid);
+    if (!positions) return;
+    auto [start, end] = *positions;
     appState.start = start;
     appState.end = end;
 

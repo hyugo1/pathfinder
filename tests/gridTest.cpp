@@ -133,13 +133,12 @@ TEST_F(GridFixture, FindCellPosition_ExistingCell_ReturnsCorrectPosition) {
     EXPECT_EQ(expected, findCellPosition(grid, CellType::Start));
 }
 
-TEST(GridTest, FindCellPosition_NonExistingCell_ReturnsInvalidPosition) {
+TEST(GridTest, FindCellPosition_NonExistingCell_ReturnsNullopt) {
     Grid grid = {
         {CellType::Open, CellType::Open, CellType::Wall},
-        {CellType::Open,  CellType::Open, CellType::End},
+        {CellType::Open, CellType::Open, CellType::End},
     };
-    const Position expected{-1, -1};
-    EXPECT_EQ(expected, findCellPosition(grid, CellType::Start));
+    EXPECT_EQ(std::nullopt, findCellPosition(grid, CellType::Start));
 }
 
 TEST_F(GridFixture, FindStartEndPositions_ValidStartEndPositions_ReturnsCorrectPositions) {

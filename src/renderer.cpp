@@ -36,7 +36,9 @@ void handleKeyboardEvent(AppState& appState, AnimationState& animationState, Gen
                 if (!generationState.seed) break;
 
                 appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
-                auto [start, end] = findStartAndEndPositions(appState.grid);
+                auto positions = findStartAndEndPositions(appState.grid);
+                if (!positions) break;
+                auto [start, end] = *positions;
                 appState.start = start;
                 appState.end = end;
                 appState.statsRequested = false;
@@ -162,7 +164,9 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
             if (!generationState.seed) break;
             appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
             ui.log("Generating new grid...\n");
-            auto [start, end] = findStartAndEndPositions(appState.grid);
+            auto positions = findStartAndEndPositions(appState.grid);
+            if (!positions) break;
+            auto [start, end] = *positions;
             appState.start = start;
             appState.end = end;
             appState.statsRequested = false;
