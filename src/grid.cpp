@@ -45,28 +45,17 @@ bool validateExactlyOneStartAndEnd(const Grid& grid) {
         endCount += std::count(row.begin(), row.end(), CellType::End);
     }
 
-    if (startCount != 1 || endCount != 1) {
-        return false;
-    }
-
-    return true;
+    return startCount == 1 && endCount == 1;
 }
 
 bool validateGrid(const Grid& grid) {
-    if (isGridEmpty(grid)) {
-        return false;
-    }
-    if (!validateExactlyOneStartAndEnd(grid)) {
-        return false;
-    }
-
-    return true;
+    return !isGridEmpty(grid) && validateExactlyOneStartAndEnd(grid);
 }
 
 void resetGrid(Grid& grid) {
-    for (int r = 0; r < grid.size(); ++r) {
-        for (int c = 0; c < grid[0].size(); ++c) {
-            grid[r][c] = CellType::Open;
+    for (auto& row : grid) {
+        for (auto& cell : row) {
+            cell = CellType::Open;
         }
     }
 }
