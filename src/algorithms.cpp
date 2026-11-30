@@ -199,7 +199,7 @@ SearchResult aStarSearch(const Grid& grid, Position start, Position end) {
 }
 
 // BFS minimizes the number of steps, whereas Dijkstra minimizes the total movement cost.
-SearchResult Dijkstra(const Grid& grid, Position start, Position end) {
+SearchResult dijkstraSearch(const Grid& grid, Position start, Position end) {
     if (!isValidSearchRequest(grid, start, end)) return {};
 
     // * g(n) → how far I’ve actually moved from start
@@ -269,7 +269,7 @@ SearchResult runSearch(const Grid& grid, Position start, Position end, Algorithm
             result = aStarSearch(grid, start, end);
             break;
         case Algorithm::Dijkstra: 
-            result = Dijkstra(grid, start, end);
+            result = dijkstraSearch(grid, start, end);
             break;
         default:               
             break;

@@ -37,7 +37,7 @@ int getMovementCost(CellType cellType);
 SearchResult breadthFirstSearch(const Grid& grid, Position start, Position end);
 SearchResult depthFirstSearch(const Grid& grid, Position start, Position end);
 SearchResult aStarSearch(const Grid& grid, Position start, Position end);
-SearchResult Dijkstra(const Grid& grid, Position start, Position end);
+SearchResult dijkstraSearch(const Grid& grid, Position start, Position end);
 SearchResult runSearch(const Grid& grid, Position start, Position end, Algorithm algo);
 int calculatePathCost(const Grid& grid, const std::vector<Position>& path);
 void clearSearchResult(SearchResult& result);

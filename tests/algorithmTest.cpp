@@ -326,7 +326,7 @@ TEST(AlgorithmTest, Dijsktra_EmptyGrid_ReturnsEmptyResult) {
     Position start{0, 0};
     Position end{0, 0};
     
-    SearchResult result = Dijkstra(grid, start, end);
+    SearchResult result = dijkstraSearch(grid, start, end);
     EXPECT_TRUE(result.path.empty());
     EXPECT_TRUE(result.explorationOrder.empty());
     EXPECT_EQ(result.totalCost, 0);
@@ -336,7 +336,7 @@ TEST_F(AlgorithmFixture, Dijsktra_StartOutOfBounds_ReturnsEmptySearchResult) {
     Position start = {-1, 0};
     Position end = {2, 2};
     
-    SearchResult result = Dijkstra(grid, start, end);
+    SearchResult result = dijkstraSearch(grid, start, end);
     EXPECT_TRUE(result.path.empty());
     EXPECT_TRUE(result.explorationOrder.empty());
 }
@@ -345,7 +345,7 @@ TEST_F(AlgorithmFixture, Dijsktra_TestNoPath_ReturnsNoPath) {
     Position start = {0, 0};
     Position end = {2, 2};
 
-    SearchResult result = Dijkstra(invalidGrid, start, end);
+    SearchResult result = dijkstraSearch(invalidGrid, start, end);
 
     EXPECT_TRUE(result.path.empty());
     EXPECT_FALSE(result.explorationOrder.empty());
@@ -359,7 +359,7 @@ TEST_F(AlgorithmFixture, Dijsktra_CheckOrder_ReturnsSpecificOrder) {
     Position start = {0, 0};
     Position end = {2, 2};
     
-    SearchResult result = Dijkstra(grid, start, end);
+    SearchResult result = dijkstraSearch(grid, start, end);
 
     ASSERT_FALSE(result.explorationOrder.empty());
     EXPECT_EQ(result.explorationOrder.front(), start);
@@ -379,7 +379,7 @@ TEST_F(AlgorithmFixture, Dijsktra_WindingPathAroundWalls_ReturnsExactPath) {
     Position start{0, 0};
     Position end{4, 2};
 
-    SearchResult result = Dijkstra(bigGrid, start, end);
+    SearchResult result = dijkstraSearch(bigGrid, start, end);
     
     std::vector<Position> expected_path = {
         {0, 0}, {0, 1}, {1, 1}, {2, 1}, {2, 0}, {3, 0}, {4, 0}, {4, 1}, {4, 2}, 
@@ -390,7 +390,7 @@ TEST_F(AlgorithmFixture, Dijsktra_WindingPathAroundWalls_ReturnsExactPath) {
 TEST_F(AlgorithmFixture, Dijsktra_AddingObstacleCosts_ReturnsNonOptimalPath) {
     Position start{0, 0};
     Position end{4, 2};
-    SearchResult result = Dijkstra(mixedGrid, start, end);
+    SearchResult result = dijkstraSearch(mixedGrid, start, end);
 
     std::vector<Position> expectedExplorationOrder = {
         {0, 0}, {0, 1}, {1, 1}, {2, 1}, {2, 0}, {1, 0}, {3, 0}, {4, 0}, {4, 1}, {3, 1}, {4, 2}
