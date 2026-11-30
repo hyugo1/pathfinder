@@ -12,9 +12,6 @@ constexpr int COLS = 50;
 using Position = std::pair<int, int>;
 using Grid = std::vector<std::vector<CellType>>;
 
-
-int rowCount(const Grid& grid);
-int colCount(const Grid& grid);
 std::optional<Position> findCellPosition(const Grid& grid, CellType target);
 bool isInBounds(const Grid& grid, int row, int col);
 bool isTraversable(const Grid& grid, int row, int col);
