@@ -50,7 +50,7 @@ add_subdirectory(tests)
 
 # g++ -std=c++17 -Wall -Wextra \
 #       -I/opt/homebrew/include -L/opt/homebrew/lib \
-#       main.cpp terminal.cpp console.cpp appstate.cpp renderer.cpp \
-#       SearchWorker.cpp algorithms.cpp grid.cpp \
+#       src/main.cpp src/terminal.cpp src/console.cpp src/appstate.cpp src/renderer.cpp \
+#       src/searchworker.cpp src/algorithms.cpp src/grid.cpp src/ui.cpp src/generator.cpp\
 #       -o pathfinder \
 #       -lsfml-graphics -lsfml-window -lsfml-system -pthread
