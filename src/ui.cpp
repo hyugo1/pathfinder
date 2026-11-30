@@ -15,41 +15,46 @@
 #include <optional>
 
 UI::UI() {
-    const float x = COLS * CELL_SIZE + PANEL_SPACE;
+    const float x = COLS * CELL_SIZE + UILayout::PANEL_GAP;
     auto addButton = [&](int row, std::string text, UiAction action, sf::Color color) {
         buttonList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * BUTTON_SPACE}, {BUTTON_WIDTH, BUTTON_HEIGHT}), text, action, color);
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::BUTTON_GAP}, {UILayout::BUTTON_WIDTH, UILayout::BUTTON_HEIGHT}), text, action, color);
     };
 
-    addButton(0, "Clear", UiAction::Clear, sf::Color(240, 250, 130));
-    addButton(1, "Generate", UiAction::Generate, sf::Color(235, 91, 91));
-    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(86, 240, 114));
-    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(86, 240, 114));
-    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(86, 240, 114));
-    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(86, 240, 114));
-    addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(240, 86, 230));
+    addButton(0, "Clear", UiAction::Clear, sf::Color(220, 227, 235));
+    addButton(1, "Generate", UiAction::Generate, sf::Color(52, 199, 140));
+    addButton(2, "DFS", UiAction::SelectDFS, sf::Color(186, 224, 253));
+    addButton(3, "BFS", UiAction::SelectBFS, sf::Color(186, 224, 253));
+    addButton(4, "A Star", UiAction::SelectAStar, sf::Color(186, 224, 253));
+    addButton(5, "Dijkstra", UiAction::SelectDijkstra, sf::Color(186, 224, 253));
+    addButton(6, "Delay Off", UiAction::ToggleDelay, sf::Color(214, 197, 234));
     // addButton(7, "Seed Lock", UiAction::ToggleSeedLock, sf::Color(240, 86,  230));
-
-
-    auto addTextBox = [&](int row, std::string text, StatType s, sf::Color color) {
-        textboxList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * TEXTBOX_SPACE}, {TEXTBOX_WIDTH, TEXTBOX_HEIGHT}), text, s, color);
-    };
-
-    addTextBox(10, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
-    addTextBox(11, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
-    addTextBox(12, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
-    addTextBox(13, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
 
     auto addInputBox = [&](int row, std::string placeholder, std::string inputtext, InputLabel i, sf::Color color) {
         inputboxList.emplace_back(
-            sf::FloatRect({x, PANEL_SPACE + row * TEXTBOX_SPACE}, {TEXTBOX_WIDTH, TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), placeholder, inputtext, i, color);
     };
 
-    addInputBox(16, "Seed: ", "", InputLabel::Seed, sf::Color(180, 208, 242));
-    addInputBox(17, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(180, 208, 242));
-    addInputBox(18, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(180, 208, 242));
-    addInputBox(19, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(180, 208, 242));
+    addInputBox(8, "Seed: ", "", InputLabel::Seed, sf::Color(220, 232, 245));
+    addInputBox(9, "Wall Density: ", "", InputLabel::WallDensity, sf::Color(220, 232, 245));
+    addInputBox(10, "Mud Blob Density: ", "", InputLabel::MudBlobDensity, sf::Color(220, 232, 245));
+    addInputBox(11, "Water Blob Density: ", "", InputLabel::WaterBlobDensity, sf::Color(220, 232, 245));
+
+    auto addTextBox = [&](int row, std::string text, StatType s, sf::Color color) {
+        textboxList.emplace_back(
+            sf::FloatRect({x, UILayout::PANEL_GAP + row * UILayout::TEXTBOX_GAP}, {UILayout::TEXTBOX_WIDTH, UILayout::TEXTBOX_HEIGHT}), text, s, color);
+    };
+
+    addTextBox(13, "Algorithm: ", StatType::AlgorithmName, sf::Color(180, 208, 242));
+    addTextBox(14, "Nodes Explored: ", StatType::TotalNodesExplored, sf::Color(180, 208, 242));
+    addTextBox(15, "Total Cost: ", StatType::TotalCost, sf::Color(180, 208, 242));
+    addTextBox(16, "Path Length: ", StatType::PathLength, sf::Color(180, 208, 242));
+
+
+    consolebox.rect = sf::FloatRect({x, UILayout::PANEL_GAP + 17 * UILayout::CONSOLE_GAP}, {UILayout::CONSOLE_WIDTH, UILayout::CONSOLE_HEIGHT});
+    consolebox.title = "Console";
+    consolebox.color = sf::Color(38, 52, 69);
+
 
     if (!font.openFromFile("assets/OpenSans-Regular.ttf")) {
         throw std::runtime_error("Failed to load both fonts!");
@@ -62,7 +67,7 @@ void UI::drawButtons(sf::RenderWindow& window) {
         box.setPosition(b.rect.position);
         sf::Color color = b.color;
         std::string labelText = b.text;
-        sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+        sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
         
         if (b.rect.contains(static_cast<sf::Vector2f>(mousePos))) {
             //make color lighter
@@ -79,6 +84,8 @@ void UI::drawButtons(sf::RenderWindow& window) {
         }
 
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
         
         sf::Text label(font, labelText, 15); 
         label.setFillColor(sf::Color::Black);
@@ -100,6 +107,8 @@ void UI::drawTextBoxes(sf::RenderWindow& window, const AppState& appState) {
         sf::Color color = t.color;
         std::string labelText = t.text;
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
         
         switch(t.statType) {
             case StatType::AlgorithmName:
@@ -138,7 +147,18 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
         std::string placeholder = i.placeholder;
         std::string inputText = i.inputtext;
         InputLabel inputLabel = i.label;
+        sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+
+        if (i.rect.contains(static_cast<sf::Vector2f>(mousePos))) {
+            //make color lighter
+            color.r = std::min(255, color.r + 40);
+            color.g = std::min(255, color.g + 40);
+            color.b = std::min(255, color.b + 40);
+        }
+
         box.setFillColor(color);
+        box.setOutlineThickness(1);
+        box.setOutlineColor(sf::Color(100, 100, 100));
 
         switch(inputLabel) {
              case InputLabel::Seed:
@@ -173,12 +193,86 @@ void UI::drawInputBoxes(sf::RenderWindow& window) {
         window.draw(label);
     }   
 }
+void UI::drawConsoleBox(sf::RenderWindow& window) {
+    sf::RectangleShape box(consolebox.rect.size);
+
+    box.setPosition(consolebox.rect.position);
+    box.setFillColor(consolebox.color);
+    box.setOutlineThickness(1);
+    box.setOutlineColor(sf::Color(200, 200, 200));
+
+    window.draw(box);
+
+    const float x = consolebox.rect.position.x;
+    const float y = consolebox.rect.position.y;
+    sf::Text title(font, consolebox.title, 15);
+    title.setPosition({x, y});
+    title.setFillColor(sf::Color(255, 255, 255));
+    window.draw(title);
+
+    int margin = 20;
+    for (int i {0}; i < consoleOutput.size(); ++i) {
+        sf::Text inputtext(font, consoleOutput[i], 15);
+        inputtext.setPosition({x + 20, y + margin});
+        margin+=15;
+        inputtext.setFillColor(sf::Color(220, 232, 245));
+        window.draw(inputtext);    
+    }
+}
 
 void UI::draw(sf::RenderWindow& window, const AppState& appState) {
     drawButtons(window);
     drawTextBoxes(window, appState);
     drawInputBoxes(window);
+    drawConsoleBox(window);
 }
+
+void UI::log(const std::string& message) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
+    }
+    consoleOutput.push_back(message);
+}
+
+void UI::logSeed(const std::string& message, unsigned int seed) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
+    }
+    std::string newseed = std::to_string(seed);
+    std::string newMessage = message + newseed;
+    consoleOutput.push_back(newMessage);
+}
+
+void UI::logDouble(const std::string& message, GenerationSettings& generationState, InputLabel label) {
+    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+        consoleOutput.pop_front();
+    }
+
+    double value = 0.0;
+
+    switch (label) {
+        case InputLabel::WallDensity:
+            value = generationState.wallDensity;
+            break;
+
+        case InputLabel::MudBlobDensity:
+            value = generationState.mudCount;
+            break;
+
+        case InputLabel::WaterBlobDensity:
+            value = generationState.waterCount;
+            break;
+
+        default:
+            return;
+    }
+
+    std::ostringstream stream;
+    stream << std::fixed << std::setprecision(2) << value;
+
+    consoleOutput.push_back(message + stream.str());
+}
+
 
 UiAction UI::handleClick(sf::Vector2i pos) {
     for (const Button& b : buttonList) {
@@ -248,21 +342,26 @@ void UI::handleEnter(GenerationSettings& generationState) {
 
             if (!result) {
                 std::cout << "Please correct your input.\n";
+                log("Please correct your input.\n");
                 return;
             }
 
             switch(focusedInput) {
                 case InputLabel::Seed:
                     generationState.seed = std::get<unsigned int>(*result);
+                    logSeed("Entered seed: ", std::get<unsigned int>(*result));
                     break;
                 case InputLabel::WallDensity:
                     generationState.wallDensity = std::get<double>(*result);
+                    logDouble("Entered WallDensity: ", generationState, focusedInput);
                     break;
                 case InputLabel::MudBlobDensity:
                     generationState.mudCount = std::get<double>(*result);
+                    logDouble("Entered Mud Density: ", generationState, focusedInput);
                     break;
                 case InputLabel::WaterBlobDensity:
                     generationState.waterCount = std::get<double>(*result);
+                    logDouble("Entered Water Density: ", generationState, focusedInput);
                     break;
                 case InputLabel::None:
                     return;

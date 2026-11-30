@@ -54,10 +54,11 @@ void handleKeyboardEvent(AppState& appState, AnimationState& animationState, Gen
     }
 }
 
-void handleMouseEvent(AppState& appState, AnimationState& animationState, const std::optional<sf::Event>& event) {
+void handleMouseEvent(AppState& appState, AnimationState& animationState, const std::optional<sf::Event>& event, const sf::RenderWindow& window) {
     if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-        int col = mousePressed->position.x / CELL_SIZE;
-        int row = mousePressed->position.y / CELL_SIZE;
+        sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
+        int col = static_cast<int>(world.x) / CELL_SIZE;
+        int row = static_cast<int>(world.y) / CELL_SIZE;
 
         if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
             switch (mousePressed->button) {
@@ -151,15 +152,16 @@ void clearAll(AppState& appState, AnimationState& animationState) {
     ++appState.latestVersion; 
 }
 
-void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action) {
+void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui) {
     switch (action) {
         case UiAction::Clear:
             clearAll(appState, animationState);
+            ui.log("Clearing grid.\n");
             break;
         case UiAction::Generate: {
             if (!generationState.seed) break;
-
             appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
+            ui.log("Generating new grid...\n");
             auto [start, end] = findStartAndEndPositions(appState.grid);
             appState.start = start;
             appState.end = end;
@@ -172,29 +174,34 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
         }
         case UiAction::SelectDFS:
             printAlgorithmName(Algorithm::DFS);
+            ui.log("Selecting DFS.\n");
             appState.chosenAlgo = Algorithm::DFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectBFS:
             printAlgorithmName(Algorithm::BFS);
+            ui.log("Selecting BFS.\n");
             appState.chosenAlgo = Algorithm::BFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectAStar:
             printAlgorithmName(Algorithm::AStar);
+            ui.log("Selecting A star.\n");
             appState.chosenAlgo = Algorithm::AStar;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectDijkstra:
             printAlgorithmName(Algorithm::Dijkstra);
+            ui.log("Selecting Dijkstra.\n");
             appState.chosenAlgo = Algorithm::Dijkstra;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::ToggleDelay:
+            ui.log("Toggling delay.\n");
             if (THREAD_SLEEP_SECONDS == 2) {
                 std::cout << "Removing delay.\n";
                 THREAD_SLEEP_SECONDS = 0;
@@ -210,20 +217,64 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
     }
 }
 
-void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui) {
+sf::Vector2u logicalWindowSize() {
+    return {COLS * CELL_SIZE + UILayout::PANEL_WIDTH, ROWS * CELL_SIZE};
+}
+
+sf::RenderWindow createWindow() {
+    const sf::Vector2u logical = logicalWindowSize();
+    const sf::Vector2u desktop = sf::VideoMode::getDesktopMode().size;
+
+    //leave room for taskbar / title bar; never upscale past 1:1
+    const float scale = std::min({desktop.x * 0.9f / logical.x, desktop.y * 0.85f / logical.y, 1.f});
+
+    const sf::Vector2u windowSize {static_cast<unsigned>(logical.x * scale), static_cast<unsigned>(logical.y * scale)};
+
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 4;
+    sf::RenderWindow window(sf::VideoMode(windowSize), "Pathfinding Visualizer",
+                            sf::Style::Default, sf::State::Windowed, settings);
+    window.setView(makeLetterboxView(windowSize, sf::Vector2f(logical)));
+    return window;
+}
+
+sf::View makeLetterboxView(sf::Vector2u windowSize, sf::Vector2f logicalSize) {
+    sf::View view(sf::FloatRect({0.f, 0.f}, logicalSize));
+
+    float windowRatio  = static_cast<float>(windowSize.x) / windowSize.y;
+    float logicalRatio = logicalSize.x / logicalSize.y;
+
+    float sizeX = 1.f, sizeY = 1.f, posX = 0.f, posY = 0.f;
+    if (windowRatio > logicalRatio) {
+        sizeX = logicalRatio / windowRatio;
+        posX  = (1.f - sizeX) / 2.f;
+    } else {
+        sizeY = windowRatio / logicalRatio;
+        posY  = (1.f - sizeY) / 2.f;
+    }
+    view.setViewport(sf::FloatRect({posX, posY}, {sizeX, sizeY}));
+    return view;
+}
+
+void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui, sf::Vector2f logicalSize) {
     while (const std::optional<sf::Event> event = window.pollEvent()) {
         if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mousePressed->button == sf::Mouse::Button::Left) {
-                UiAction action = ui.handleClick(mousePressed->position);
-                applyUiAction(appState, animationState, generationState, action);
-                ui.handleInputBoxClick(mousePressed->position);
+                sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
+                sf::Vector2i logicalPos = static_cast<sf::Vector2i>(world);
+                UiAction action = ui.handleClick(logicalPos);
+                applyUiAction(appState, animationState, generationState, action, ui);
+                ui.handleInputBoxClick(logicalPos);
             }
         }
-        if (event->is<sf::Event::Closed>()) {
+        if (event->is<sf::Event::Closed>())
             window.close();
-        }
+
+        if (const auto* resized = event->getIf<sf::Event::Resized>())
+            window.setView(makeLetterboxView(resized->size, sf::Vector2f(logicalWindowSize())));
+
         handleKeyboardEvent(appState, animationState, generationState, event, window);
-        handleMouseEvent(appState, animationState, event);
+        handleMouseEvent(appState, animationState, event, window);
         handleTextInputEvent(appState, generationState, event, ui);
     }
 
@@ -237,35 +288,43 @@ void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationStat
 }
 
 void renderGUI(sf::RenderWindow& window, const AppState& appState, const AnimationState& animationState) {
+    sf::RectangleShape cell({CELL_SIZE, CELL_SIZE});
+    cell.setOutlineThickness(1);
+    cell.setOutlineColor(sf::Color(10, 12, 18));
+    
     for (int row {0}; row < ROWS; ++row) {
         for (int col {0}; col < COLS; ++col) {
 
-            sf::RectangleShape cell({CELL_SIZE, CELL_SIZE});
             cell.setPosition({col * CELL_SIZE * 1.f, row * CELL_SIZE * 1.f});
 
             setCellColor(cell, appState.grid[row][col], animationState, row, col);
 
-            cell.setOutlineThickness(1);
-            cell.setOutlineColor(sf::Color(200, 200, 200));
 
             window.draw(cell);
         }
     }
 }
 
-void runGuiMode(AppState& appState, sf::RenderWindow& window, bool threadedMode) {
+void runGuiMode(AppState& appState, bool threadedMode) {
     
     AnimationState animationState;
     GenerationSettings generationState;    
     SearchWorker worker;
     UI ui;
+    ui.log("Welcome to the pathfinder!\n");
+    sf::RenderWindow window = createWindow();
 
     while (window.isOpen()) {
+        const sf::Vector2f logicalSize{
+            static_cast<float>(COLS * CELL_SIZE + UILayout::PANEL_WIDTH),
+            static_cast<float>(ROWS * CELL_SIZE)
+        };
+
         // --- EVENT ---
-        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui);
+        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, logicalSize);
 
         // --- RENDER ---
-        window.clear(sf::Color::White);
+        window.clear(sf::Color(244, 246, 250));
 
         renderGUI(window, appState, animationState);
         ui.draw(window, appState);
@@ -277,21 +336,21 @@ void runGuiMode(AppState& appState, sf::RenderWindow& window, bool threadedMode)
 
 void setCellColor(sf::RectangleShape& cell, CellType cellType, const AnimationState& animationState, int row, int col) {
     switch (cellType) {
-        case CellType::Open:  cell.setFillColor(sf::Color::White); break;
-        case CellType::Wall:  cell.setFillColor(sf::Color::Black); break;
-        case CellType::Path:  cell.setFillColor(sf::Color::Yellow); break;
-        case CellType::Explored:  cell.setFillColor(sf::Color::Cyan); break;
-        case CellType::Start: cell.setFillColor(sf::Color::Green); break;
-        case CellType::End:   cell.setFillColor(sf::Color::Blue); break;
-        case CellType::Mud:   cell.setFillColor(sf::Color(139, 69, 19)); break; // Brown
-        case CellType::Water: cell.setFillColor(sf::Color(0, 191, 255)); break; // Deep Sky Blue
+        case CellType::Open:  cell.setFillColor(sf::Color(222, 222, 222)); break;
+        case CellType::Wall:  cell.setFillColor(sf::Color(61, 72, 92)); break;
+        case CellType::Path:  cell.setFillColor(sf::Color(255, 171, 64)); break;
+        case CellType::Explored:  cell.setFillColor(sf::Color(196, 181, 253)); break;
+        case CellType::Start: cell.setFillColor(sf::Color(16, 185, 129)); break;
+        case CellType::End:   cell.setFillColor(sf::Color(99, 102, 241)); break;
+        case CellType::Mud:   cell.setFillColor(sf::Color(166, 124, 92)); break;
+        case CellType::Water: cell.setFillColor(sf::Color(56, 189, 248)); break;
     }
 
     if (animationState.animatedGrid[row][col] && cellType != CellType::Start && cellType != CellType::End && cellType != CellType::Mud && cellType != CellType::Water && cellType != CellType::Wall) {
-        cell.setFillColor(sf::Color::Cyan);
+        cell.setFillColor(sf::Color(196, 181, 253));
     }
     
     if (animationState.animatedPath[row * COLS + col] && cellType != CellType::Start && cellType != CellType::End) {
-        cell.setFillColor(sf::Color::Red);
+        cell.setFillColor(sf::Color(255, 171, 64));
     }
 }

@@ -4,21 +4,29 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <deque>
 #include "algorithms.hpp"
 #include "appstate.hpp"
 #include "input.hpp"
 
-constexpr int PANEL_WIDTH = 200;
+namespace UILayout {
+    constexpr int PANEL_WIDTH = 250;
+    constexpr int PANEL_GAP = 10;
+    
+    constexpr float BUTTON_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float BUTTON_HEIGHT = 40.0f;
+    constexpr float BUTTON_GAP = 50.0f;
 
-constexpr int PANEL_SPACE = 10;
+    constexpr float TEXTBOX_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float TEXTBOX_HEIGHT = 40.0f;
+    constexpr float TEXTBOX_GAP = 50.0f;
 
-constexpr float BUTTON_WIDTH = 180.0f;
-constexpr float BUTTON_HEIGHT = 40.0f;
-constexpr float BUTTON_SPACE = 50.0f;
+    constexpr float CONSOLE_WIDTH = PANEL_WIDTH - 20.0f;
+    constexpr float CONSOLE_HEIGHT = 100.0f;
+    constexpr float CONSOLE_GAP = 50.0f;
 
-constexpr float TEXTBOX_WIDTH = 180.0f;
-constexpr float TEXTBOX_HEIGHT = 40.0f;
-constexpr float TEXTBOX_SPACE = 50.0f;
+    constexpr int MAX_LOG_LINES = 3;
+}
 
 enum class UiAction {
     None,
@@ -82,12 +90,26 @@ class UI {
 
         InputLabel focusedInput = InputLabel::None;
 
+
+        struct ConsoleBox {
+            sf::FloatRect rect;
+            std::string title;
+            sf::Color color;
+        };
+
+        ConsoleBox consolebox;
+        std::deque<std::string> consoleOutput;
+
     public:
         UI();
         void drawButtons(sf::RenderWindow& window);
         void drawTextBoxes(sf::RenderWindow& window, const AppState& appState);
         void drawInputBoxes(sf::RenderWindow& window);
+        void drawConsoleBox(sf::RenderWindow& window);
         void draw(sf::RenderWindow& window, const AppState& appState);
+        void log(const std::string& message);
+        void logSeed(const std::string& message, unsigned int seed);
+        void logDouble(const std::string& message, GenerationSettings& generationState, InputLabel label);
         UiAction handleClick(sf::Vector2i pos);
         InputLabel handleInputBoxClick(sf::Vector2i pos);
         void handleTyping(char32_t c);
