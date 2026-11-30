@@ -12,28 +12,39 @@
 #include <cstdlib>
 #include <utility>
 
-SearchState initializeSearchState(const Grid& grid) {
-    if (isGridEmpty(grid)) {
-        std::cerr << "Error: Grid is empty. Cannot initialize search state.\n";
-        return {};
+namespace {
+    bool isValidSearchRequest(const Grid& grid, Position start, Position end) {
+        return (!isGridEmpty(grid) && isInBounds(grid, start.first, start.second) && isInBounds(grid, end.first, end.second));
     }
-    return {
-        std::vector<std::vector<Position>>(grid.size(), std::vector<Position>(grid[0].size(), {-1, -1})),
-        {}
-    };
-}
-
-std::vector<Position> reconstructPath(const std::vector<std::vector<Position>>& cameFrom, Position end) {
-    Position current = end;
-    std::vector<Position> path;
+    std::vector<Position> reconstructPath(const std::vector<std::vector<std::optional<Position>>>& cameFrom, Position end) {
+        std::optional<Position> current = end;
+        std::vector<Position> path;
+        
+        while (current) {
+            path.push_back(*current);
+            current = cameFrom[current->first][current->second];
+        }
     
-    while (current.first != -1 && current.second != -1) {
-        path.push_back(current);
-        current = cameFrom[current.first][current.second];
+        std::reverse(path.begin(), path.end());// reverse it so it is from start again.
+        return path;
     }
 
-    std::reverse(path.begin(), path.end());// reverse it so it is from start again.
-    return path;
+    int manhattanDistance(const Position& current, const Position& goal) {
+        return std::abs(goal.first - current.first) + std::abs(goal.second - current.second); // Manhattan distance
+    }
+
+    SearchState initializeSearchState(const Grid& grid) {
+        if (isGridEmpty(grid)) {
+            std::cerr << "Error: Grid is empty. Cannot initialize search state.\n";
+            return {};
+        }
+        return {
+            std::vector<std::vector<std::optional<Position>>>(
+                grid.size(),
+                std::vector<std::optional<Position>>(grid[0].size())),
+            {}
+        };
+    }
 }
 
 int getMovementCost(CellType cellType) {
@@ -60,10 +71,8 @@ int getMovementCost(CellType cellType) {
 }
 
 SearchResult breadthFirstSearch(const Grid& grid, Position start, Position end) {
-    if (isGridEmpty(grid) || !isInBounds(grid, start.first, start.second)
-                          || !isInBounds(grid, end.first, end.second)) {
-        return {};
-    }
+    if (!isValidSearchRequest(grid, start, end)) return {};
+
     SearchState searchState = initializeSearchState(grid);
     std::vector<std::vector<bool>> visited = createVisitedGrid(grid.size(), grid[0].size());
 
@@ -98,10 +107,8 @@ SearchResult breadthFirstSearch(const Grid& grid, Position start, Position end) 
 }
 
 SearchResult depthFirstSearch(const Grid& grid, Position start, Position end) {
-    if (isGridEmpty(grid) || !isInBounds(grid, start.first, start.second)
-                          || !isInBounds(grid, end.first, end.second)) {
-        return {};
-    }
+    if (!isValidSearchRequest(grid, start, end)) return {};
+
     SearchState searchState = initializeSearchState(grid);
     std::vector<std::vector<bool>> visited = createVisitedGrid(grid.size(), grid[0].size());
 
@@ -135,19 +142,13 @@ SearchResult depthFirstSearch(const Grid& grid, Position start, Position end) {
     return {{}, searchState.explorationOrder}; // no path found
 }
 
-int manhattanDistance(const Position& current, const Position& goal) {
-    return std::abs(goal.first - current.first) + std::abs(goal.second - current.second); // Manhattan distance
-}
-
 // Out of all the places I could go next, which one seems closest to the goal while also not being too expensive so far?
 SearchResult aStarSearch(const Grid& grid, Position start, Position end) {
     // * g(n) → how far I’ve actually moved from start
     // * h(n) → guess to the goal (Manhattan distance)
     // * f(n) = g + h → “how promising this path looks”
-    if (isGridEmpty(grid) || !isInBounds(grid, start.first, start.second)
-                          || !isInBounds(grid, end.first, end.second)) {
-        return {};
-    }
+    if (!isValidSearchRequest(grid, start, end)) return {};
+
     int rowCount = grid.size();
     int colCount = grid[0].size();
     SearchState searchState = initializeSearchState(grid);
@@ -198,11 +199,9 @@ SearchResult aStarSearch(const Grid& grid, Position start, Position end) {
 }
 
 // BFS minimizes the number of steps, whereas Dijkstra minimizes the total movement cost.
-SearchResult Dijkstra(const Grid& grid, Position start, Position end) {
-    if (isGridEmpty(grid) || !isInBounds(grid, start.first, start.second)
-                          || !isInBounds(grid, end.first, end.second)) {
-        return {};
-    }
+SearchResult dijkstraSearch(const Grid& grid, Position start, Position end) {
+    if (!isValidSearchRequest(grid, start, end)) return {};
+
     // * g(n) → how far I’ve actually moved from start
     int rowCount = grid.size();
     int colCount = grid[0].size();
@@ -270,7 +269,7 @@ SearchResult runSearch(const Grid& grid, Position start, Position end, Algorithm
             result = aStarSearch(grid, start, end);
             break;
         case Algorithm::Dijkstra: 
-            result = Dijkstra(grid, start, end);
+            result = dijkstraSearch(grid, start, end);
             break;
         default:               
             break;

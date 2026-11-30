@@ -3,14 +3,16 @@
 #include <vector>
 #include <optional>
 
-int rowCount(const Grid& grid) {
-    return static_cast<int>(grid.size());
+namespace {
+    int rowCount(const Grid& grid) {
+        return static_cast<int>(grid.size());
+    }
+    
+    int colCount(const Grid& grid) {
+        return grid.empty() ? 0 : static_cast<int>(grid[0].size());
+    }
 }
-
-int colCount(const Grid& grid) {
-    return grid.empty() ? 0 : static_cast<int>(grid[0].size());
-}
-
+    
 std::optional<Position> findCellPosition(const Grid& grid, CellType target) {
     for (int r {0}; r < rowCount(grid); ++r) {
         for (int c {0}; c < colCount(grid); ++c) {
