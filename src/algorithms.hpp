@@ -22,7 +22,7 @@ struct SearchResult {
 };
 
 struct SearchState {
-    std::vector<std::vector<Position>> cameFrom;
+    std::vector<std::vector<std::optional<Position>>> cameFrom;  // empty = no parent
     std::vector<Position> explorationOrder;
 };
 

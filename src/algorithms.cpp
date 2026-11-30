@@ -16,13 +16,13 @@ namespace {
     bool isValidSearchRequest(const Grid& grid, Position start, Position end) {
         return (!isGridEmpty(grid) && isInBounds(grid, start.first, start.second) && isInBounds(grid, end.first, end.second));
     }
-    std::vector<Position> reconstructPath(const std::vector<std::vector<Position>>& cameFrom, Position end) {
-        Position current = end;
+    std::vector<Position> reconstructPath(const std::vector<std::vector<std::optional<Position>>>& cameFrom, Position end) {
+        std::optional<Position> current = end;
         std::vector<Position> path;
         
-        while (current.first != -1 && current.second != -1) {
-            path.push_back(current);
-            current = cameFrom[current.first][current.second];
+        while (current) {
+            path.push_back(*current);
+            current = cameFrom[current->first][current->second];
         }
     
         std::reverse(path.begin(), path.end());// reverse it so it is from start again.
@@ -39,7 +39,9 @@ namespace {
             return {};
         }
         return {
-            std::vector<std::vector<Position>>(grid.size(), std::vector<Position>(grid[0].size(), {-1, -1})),
+            std::vector<std::vector<std::optional<Position>>>(
+                grid.size(),
+                std::vector<std::optional<Position>>(grid[0].size())),
             {}
         };
     }
