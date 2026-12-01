@@ -89,7 +89,7 @@ void handleMouseEvent(AppState& appState, AnimationState& animationState, const 
 }
 
 
-void handleTextInputEvent(AppState& appState, GenerationSettings& generationState, const std::optional<sf::Event>& event, UI& ui) {
+void handleTextInputEvent(GenerationSettings& generationState, const std::optional<sf::Event>& event, UI& ui) {
     if (!event.has_value()) {
         return;
     }
@@ -260,7 +260,7 @@ sf::View makeLetterboxView(sf::Vector2u windowSize, sf::Vector2f logicalSize) {
     return view;
 }
 
-void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui, sf::Vector2f logicalSize) {
+void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui) {
     while (const std::optional<sf::Event> event = window.pollEvent()) {
         if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mousePressed->button == sf::Mouse::Button::Left) {
@@ -279,7 +279,7 @@ void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationStat
 
         handleKeyboardEvent(appState, animationState, generationState, event, window);
         handleMouseEvent(appState, animationState, event, window);
-        handleTextInputEvent(appState, generationState, event, ui);
+        handleTextInputEvent(generationState, event, ui);
     }
 
     processGridChanges(appState, animationState, threadedMode, worker);
@@ -319,13 +319,9 @@ void runGuiMode(AppState& appState, bool threadedMode) {
     sf::RenderWindow window = createWindow();
 
     while (window.isOpen()) {
-        const sf::Vector2f logicalSize{
-            static_cast<float>(COLS * CELL_SIZE + UILayout::PANEL_WIDTH),
-            static_cast<float>(ROWS * CELL_SIZE)
-        };
 
         // --- EVENT ---
-        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, logicalSize);
+        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui);
 
         // --- RENDER ---
         window.clear(sf::Color(244, 246, 250));
