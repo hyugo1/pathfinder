@@ -25,12 +25,12 @@ namespace {
             current = cameFrom[current->first][current->second];
         }
     
-        std::reverse(path.begin(), path.end());// reverse it so it is from start again.
+        std::reverse(path.begin(), path.end());
         return path;
     }
 
     int manhattanDistance(const Position& current, const Position& goal) {
-        return std::abs(goal.first - current.first) + std::abs(goal.second - current.second); // Manhattan distance
+        return std::abs(goal.first - current.first) + std::abs(goal.second - current.second);
     }
 
     SearchState initializeSearchState(const Grid& grid) {
