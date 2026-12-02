@@ -62,6 +62,16 @@ namespace {
         resetSearchState(appState.result, animationState);
         ++appState.latestVersion; 
     }
+
+    void toggleDelay() {
+        if (THREAD_SLEEP_SECONDS == 2) {
+            std::cout << "Removing delay.\n";
+            THREAD_SLEEP_SECONDS = 0;
+        } else {
+            std::cout << "Adding delay of 2 second to make threading more visible.\n";
+            THREAD_SLEEP_SECONDS = 2;
+        }
+    }
     
     void handleKeyboardEvent(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, const std::optional<sf::Event>& event, sf::RenderWindow& window) {
         if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -132,13 +142,10 @@ namespace {
             } else if (textEntered->unicode == 10) {
                 //Enter
                 ui.handleEnter(generationState);
-                // } else if (textEntered->unicode == ) {
-                    // whitespace
-                    
-                } else if (textEntered->unicode < 128) {
-                    ui.handleTyping(textEntered->unicode);
-                }
+            } else if (textEntered->unicode < 128) {
+                ui.handleTyping(textEntered->unicode);
             }
+        }
     }
     
     void processWorkerResult(AppState& appState, AnimationState& animationState, SearchWorker& worker) {
@@ -172,54 +179,35 @@ namespace {
         }
     }
 
-    void toggleDelay() {
-        if (THREAD_SLEEP_SECONDS == 2) {
-            std::cout << "Removing delay.\n";
-            THREAD_SLEEP_SECONDS = 0;
-        } else {
-            std::cout << "Adding delay of 2 second to make threading more visible.\n";
-            THREAD_SLEEP_SECONDS = 2;
-        }
+    void selectAlgorithm(AppState& appState, UI& ui, Algorithm algo) {
+        ui.log("Selected: " + algorithmName(algo) + ".\n");
+        printAlgorithmName(algo);
+        appState.chosenAlgo = algo;
+        appState.gridChanged = true;
+        appState.statsRequested = true;
     }
 
     void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui) {
         switch (action) {
             case UiAction::Clear:
-                clearAll(appState, animationState);
                 ui.log("Clearing grid.\n");
+                clearAll(appState, animationState);
                 break;
-            case UiAction::Generate: {
+            case UiAction::Generate:
                 ui.log("Generating new grid...\n");
                 regenerateGrid(appState, animationState, generationState);
                 break;
-            }
             case UiAction::SelectDFS:
-                printAlgorithmName(Algorithm::DFS);
-                ui.log("Selected: DFS.\n");
-                appState.chosenAlgo = Algorithm::DFS;
-                appState.gridChanged = true;
-                appState.statsRequested = true;
+                selectAlgorithm(appState, ui, Algorithm::DFS);
                 break;
             case UiAction::SelectBFS:
-                printAlgorithmName(Algorithm::BFS);
-                ui.log("Selected: BFS.\n");
-                appState.chosenAlgo = Algorithm::BFS;
-                appState.gridChanged = true;
-                appState.statsRequested = true;
+                selectAlgorithm(appState, ui, Algorithm::BFS);
                 break;
             case UiAction::SelectAStar:
-                printAlgorithmName(Algorithm::AStar);
-                ui.log("Selected: A star.\n");
-                appState.chosenAlgo = Algorithm::AStar;
-                appState.gridChanged = true;
-                appState.statsRequested = true;
+                selectAlgorithm(appState, ui, Algorithm::AStar);
                 break;
             case UiAction::SelectDijkstra:
-                printAlgorithmName(Algorithm::Dijkstra);
-                ui.log("Selected: Dijkstra.\n");
-                appState.chosenAlgo = Algorithm::Dijkstra;
-                appState.gridChanged = true;
-                appState.statsRequested = true;
+                selectAlgorithm(appState, ui, Algorithm::Dijkstra);
                 break;
             case UiAction::ToggleDelay:
                 ui.log("Toggling delay.\n");
