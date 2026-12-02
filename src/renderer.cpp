@@ -6,6 +6,8 @@
 #include "renderer.hpp"
 #include "generator.hpp"
 #include "ui.hpp"
+#include "gui/inputcontroller.hpp"
+#include "gui/actions.hpp"
 #include <SFML/Graphics.hpp>
 #include <chrono>
 #include <iostream>
@@ -31,69 +33,6 @@ namespace {
         
         if (animationState.animatedPath[row * COLS + col] && cellType != CellType::Start && cellType != CellType::End) {
             cell.setFillColor(sf::Color(255, 171, 64));
-        }
-    }
-
-    void regenerateGrid(AppState& appState, AnimationState& animationState,
-                    const GenerationSettings& settings) {
-        if (!settings.seed) return;
-    
-        appState.grid = generateRandomGrid(ROWS, COLS, settings.wallDensity, settings.mudCount, settings.waterCount, *settings.seed);
-        auto positions = findStartAndEndPositions(appState.grid);
-        if (!positions) return;
-        appState.start = positions->first;
-        appState.end = positions->second;
-        appState.statsRequested = false;
-        appState.gridChanged = true;
-        appState.chosenAlgo = Algorithm::None;
-        resetSearchState(appState.result, animationState);
-        ++appState.latestVersion;  
-    }
-
-    void clearAll(AppState& appState, AnimationState& animationState) {
-        std::cout << "Clearing the entire grid.\n";
-        appState.gridChanged = true;
-        appState.chosenAlgo = Algorithm::None;
-        appState.start = {-1, -1};
-        appState.end = {-1, -1};
-        
-        appState.statsRequested = false;
-        resetGrid(appState.grid);
-        resetSearchState(appState.result, animationState);
-        ++appState.latestVersion; 
-    }
-
-    void toggleDelay() {
-        if (THREAD_SLEEP_SECONDS == 2) {
-            std::cout << "Removing delay.\n";
-            THREAD_SLEEP_SECONDS = 0;
-        } else {
-            std::cout << "Adding delay of 2 second to make threading more visible.\n";
-            THREAD_SLEEP_SECONDS = 2;
-        }
-    }
-    
-    void handleKeyboardEvent(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, const std::optional<sf::Event>& event, sf::RenderWindow& window) {
-        if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
-            //FIXME: add start and end setter reminder if no generation and select algo first
-            switch (keyPressed->code) {
-                case sf::Keyboard::Key::Escape:
-                    window.close();
-                    break;
-                case sf::Keyboard::Key::C:
-                    clearAll(appState, animationState);
-                    break;
-                case sf::Keyboard::Key::D:
-                    toggleDelay();
-                    break;
-                case sf::Keyboard::Key::G:
-                    regenerateGrid(appState, animationState, generationState);
-                    break;
-                case sf::Keyboard::Key::LShift:
-                    break;
-                default:
-                    break;
-            }
         }
     }
     
@@ -125,25 +64,6 @@ namespace {
                         std::cout << "Unknown mouse button pressed.\n";
                         break;
                 }
-            }
-        }
-    }
-    
-    
-    void handleTextInputEvent(GenerationSettings& generationState, const std::optional<sf::Event>& event, UI& ui) {
-        if (!event.has_value()) {
-            return;
-        }
-        
-        if (const auto* textEntered = event->getIf<sf::Event::TextEntered>()) {
-            if (textEntered->unicode == 8) {
-                //backspace
-                ui.handleDelete();
-            } else if (textEntered->unicode == 10) {
-                //Enter
-                ui.handleEnter(generationState);
-            } else if (textEntered->unicode < 128) {
-                ui.handleTyping(textEntered->unicode);
             }
         }
     }
@@ -259,7 +179,7 @@ namespace {
         return window;
     }
 
-    void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui) {
+    void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui, InputController input) {
         while (const std::optional<sf::Event> event = window.pollEvent()) {
             if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
                 if (mousePressed->button == sf::Mouse::Button::Left) {
@@ -276,9 +196,9 @@ namespace {
             if (const auto* resized = event->getIf<sf::Event::Resized>())
                 window.setView(makeLetterboxView(resized->size, sf::Vector2f(logicalWindowSize())));
 
-            handleKeyboardEvent(appState, animationState, generationState, event, window);
+            input.handleKeyboardEvent(event);
+            input.handleTextInputEvent(event);
             handleMouseEvent(appState, animationState, event, window);
-            handleTextInputEvent(generationState, event, ui);
         }
 
         processGridChanges(appState, animationState, threadedMode, worker);
@@ -318,11 +238,12 @@ void runGuiMode(AppState& appState, bool threadedMode) {
     UI ui;
     ui.log("Welcome to the pathfinder!\n");
     sf::RenderWindow window = createWindow();
+    InputController input(appState, animationState, generationState, ui, window);
 
     while (window.isOpen()) {
 
         // --- EVENT ---
-        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui);
+        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, input);
 
         // --- RENDER ---
         window.clear(sf::Color(244, 246, 250));
