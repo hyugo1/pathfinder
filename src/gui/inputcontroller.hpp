@@ -12,6 +12,7 @@ public:
 
     void handleKeyboardEvent(const std::optional<sf::Event>& event);
     void handleTextInputEvent(const std::optional<sf::Event>& event);
+    void handleMouseEvent(const std::optional<sf::Event>& event);
 
 private:
     AppState& appState_;

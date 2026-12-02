@@ -36,38 +36,6 @@ namespace {
         }
     }
     
-    void handleMouseEvent(AppState& appState, AnimationState& animationState, const std::optional<sf::Event>& event, const sf::RenderWindow& window) {
-        if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-            sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
-            int col = static_cast<int>(world.x) / CELL_SIZE;
-            int row = static_cast<int>(world.y) / CELL_SIZE;
-            
-            if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
-                switch (mousePressed->button) {
-                    case sf::Mouse::Button::Left:
-                        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift)) {
-                            updateCellType(appState, animationState, row, col, CellType::Mud);
-                        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl)) {
-                            updateCellType(appState, animationState, row, col, CellType::Water);
-                        } else {
-                            updateCellType(appState, animationState, row, col, CellType::Wall);
-                        }
-                        break;
-                    case sf::Mouse::Button::Right:
-                        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift)) {
-                            updateCellType(appState, animationState, row, col, CellType::Start);
-                        } else {
-                            updateCellType(appState, animationState, row, col, CellType::End);
-                        }
-                        break;
-                    default:
-                        std::cout << "Unknown mouse button pressed.\n";
-                        break;
-                }
-            }
-        }
-    }
-    
     void processWorkerResult(AppState& appState, AnimationState& animationState, SearchWorker& worker) {
         if (const std::optional<Response> response = worker.poll()) {
             if (response->version == appState.latestVersion) {
@@ -198,7 +166,7 @@ namespace {
 
             input.handleKeyboardEvent(event);
             input.handleTextInputEvent(event);
-            handleMouseEvent(appState, animationState, event, window);
+            input.handleMouseEvent(event);
         }
 
         processGridChanges(appState, animationState, threadedMode, worker);
