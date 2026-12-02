@@ -12,6 +12,23 @@
 #include <optional>
 #include <thread>
 
+namespace {
+    void regenerateGrid(AppState& appState, AnimationState& animationState,
+                    const GenerationSettings& settings) {
+        if (!settings.seed) return;
+    
+        appState.grid = generateRandomGrid(ROWS, COLS, settings.wallDensity, settings.mudCount, settings.waterCount, *settings.seed);
+        auto positions = findStartAndEndPositions(appState.grid);
+        if (!positions) return;
+        appState.start = positions->first;
+        appState.end = positions->second;
+        appState.statsRequested = false;
+        appState.gridChanged = true;
+        appState.chosenAlgo = Algorithm::None;
+        resetSearchState(appState.result, animationState);
+        ++appState.latestVersion;  
+    }
+};
 
 void handleKeyboardEvent(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, const std::optional<sf::Event>& event, sf::RenderWindow& window) {
     if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -32,22 +49,9 @@ void handleKeyboardEvent(AppState& appState, AnimationState& animationState, Gen
                     THREAD_SLEEP_SECONDS = 2;
                 }
                 break;
-            case sf::Keyboard::Key::G: {
-                if (!generationState.seed) break;
-
-                appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
-                auto positions = findStartAndEndPositions(appState.grid);
-                if (!positions) break;
-                auto [start, end] = *positions;
-                appState.start = start;
-                appState.end = end;
-                appState.statsRequested = false;
-                appState.gridChanged = true;
-                appState.chosenAlgo = Algorithm::None;
-                resetSearchState(appState.result, animationState);
-                ++appState.latestVersion;  
+            case sf::Keyboard::Key::G:
+                regenerateGrid(appState, animationState, generationState);
                 break;
-            }
             case sf::Keyboard::Key::LShift:
                 break;
             default:
@@ -161,45 +165,34 @@ void applyUiAction(AppState& appState, AnimationState& animationState, Generatio
             ui.log("Clearing grid.\n");
             break;
         case UiAction::Generate: {
-            if (!generationState.seed) break;
-            appState.grid = generateRandomGrid(ROWS, COLS, generationState.wallDensity, generationState.mudCount, generationState.waterCount, *generationState.seed);
             ui.log("Generating new grid...\n");
-            auto positions = findStartAndEndPositions(appState.grid);
-            if (!positions) break;
-            auto [start, end] = *positions;
-            appState.start = start;
-            appState.end = end;
-            appState.statsRequested = false;
-            appState.gridChanged = true;
-            appState.chosenAlgo = Algorithm::None;
-            resetSearchState(appState.result, animationState);
-            ++appState.latestVersion;  
+            regenerateGrid(appState, animationState, generationState);
             break;
         }
         case UiAction::SelectDFS:
             printAlgorithmName(Algorithm::DFS);
-            ui.log("Selecting DFS.\n");
+            ui.log("Selected: DFS.\n");
             appState.chosenAlgo = Algorithm::DFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectBFS:
             printAlgorithmName(Algorithm::BFS);
-            ui.log("Selecting BFS.\n");
+            ui.log("Selected: BFS.\n");
             appState.chosenAlgo = Algorithm::BFS;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectAStar:
             printAlgorithmName(Algorithm::AStar);
-            ui.log("Selecting A star.\n");
+            ui.log("Selected: A star.\n");
             appState.chosenAlgo = Algorithm::AStar;
             appState.gridChanged = true;
             appState.statsRequested = true;
             break;
         case UiAction::SelectDijkstra:
             printAlgorithmName(Algorithm::Dijkstra);
-            ui.log("Selecting Dijkstra.\n");
+            ui.log("Selected: Dijkstra.\n");
             appState.chosenAlgo = Algorithm::Dijkstra;
             appState.gridChanged = true;
             appState.statsRequested = true;
