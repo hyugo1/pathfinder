@@ -35,6 +35,8 @@ add_executable(main
     src/generator.cpp
     src/ui.cpp
     src/input.cpp
+    src/gui/inputcontroller.cpp
+    src/gui/actions.cpp
 )
 
 # 2. Link against the modern targets using PRIVATE

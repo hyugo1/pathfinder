@@ -82,7 +82,7 @@ void frontierGrowth(Grid& grid, std::mt19937& rng, double initialProbability, do
             int nc = current.second + direction.second;
             double probability = initialProbability - (decayRate * distance);
 
-            if (nr >= 0 && nr < grid.size() && nc >= 0 && nc < grid[0].size() && grid[nr][nc] == CellType::Open) {
+            if (nr >= 0 && nr < static_cast<int>(grid.size()) && nc >= 0 && nc < static_cast<int>(grid[0].size()) && grid[nr][nc] == CellType::Open) {
                 if (dist(rng) < probability) {
                     grid[nr][nc] = terrainType;
                     q.push({{nr, nc}, distance});

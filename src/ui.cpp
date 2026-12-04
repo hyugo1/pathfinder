@@ -211,7 +211,7 @@ void UI::drawConsoleBox(sf::RenderWindow& window) {
     window.draw(title);
 
     int margin = 20;
-    for (int i {0}; i < consoleOutput.size(); ++i) {
+    for (int i {0}; i < static_cast<int>(consoleOutput.size()); ++i) {
         sf::Text inputtext(font, consoleOutput[i], 15);
         inputtext.setPosition({x + 20, y + margin});
         margin+=15;
@@ -228,14 +228,14 @@ void UI::draw(sf::RenderWindow& window, const AppState& appState) {
 }
 
 void UI::log(const std::string& message) {
-    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+    if (static_cast<int>(consoleOutput.size()) >= UILayout::MAX_LOG_LINES) {
         consoleOutput.pop_front();
     }
     consoleOutput.push_back(message);
 }
 
 void UI::logSeed(const std::string& message, unsigned int seed) {
-    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+    if (static_cast<int>(consoleOutput.size()) >= UILayout::MAX_LOG_LINES) {
         consoleOutput.pop_front();
     }
     std::string newseed = std::to_string(seed);
@@ -244,7 +244,7 @@ void UI::logSeed(const std::string& message, unsigned int seed) {
 }
 
 void UI::logDouble(const std::string& message, GenerationSettings& generationState, InputLabel label) {
-    if (consoleOutput.size() >= UILayout::MAX_LOG_LINES) {
+    if (static_cast<int>(consoleOutput.size()) >= UILayout::MAX_LOG_LINES) {
         consoleOutput.pop_front();
     }
 

@@ -126,7 +126,7 @@ SearchResult depthFirstSearch(const Grid& grid, Position start, Position end) {
             return {path, searchState.explorationOrder, calculatePathCost(grid, path)};
         }
 
-        for (int i = DIRECTIONS.size() - 1; i >= 0; --i) {
+        for (int i = static_cast<int>(DIRECTIONS.size()) - 1; i >= 0; --i) {
             const Position& direction = DIRECTIONS[i];
             int nr = current.first + direction.first;
             int nc = current.second + direction.second;
@@ -174,7 +174,7 @@ SearchResult aStarSearch(const Grid& grid, Position start, Position end) {
             return {reconstructPath(searchState.cameFrom, end), searchState.explorationOrder, gCost[end.first][end.second]};
         }
         
-        for (int i = 0; i < DIRECTIONS.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(DIRECTIONS.size()); ++i) {
             int nr = current.first + DIRECTIONS[i].first;
             int nc = current.second + DIRECTIONS[i].second;
 
@@ -225,7 +225,7 @@ SearchResult dijkstraSearch(const Grid& grid, Position start, Position end) {
             return {reconstructPath(searchState.cameFrom, end), searchState.explorationOrder, gCost[end.first][end.second]};
         }
         
-        for (int i = 0; i < DIRECTIONS.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(DIRECTIONS.size()); ++i) {
             int nr = current.first + DIRECTIONS[i].first;
             int nc = current.second + DIRECTIONS[i].second;
 
