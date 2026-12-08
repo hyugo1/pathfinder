@@ -53,6 +53,20 @@ TEST(ConsoleTest, askForSeed_ReturnsCorrectInput) {
     EXPECT_NE(output.find("Enter a seed"), std::string::npos);
 }
 
+TEST(ConsoleTest, printSelectedInputValue_Seed_PrintsCorrectMessage) {
+    testing::internal::CaptureStdout();
+
+    printSelectedInputValue(ParsedInput{12345u}, InputLabel::Seed);
+
+    std::string output = testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(output, "Using Seed value: 12345\n");
+}
+
+TEST(InputTest, inputLabelToString_Seed_ReturnsSeed) {
+    EXPECT_EQ(inputLabelToString(InputLabel::Seed), "Seed");
+}
+
 TEST(ConsoleTest, askForSeed_EmptyInput_ReturnsRandomSeed) {
     std::istringstream input("\n");
     CinRedirect redirect(input);
@@ -103,6 +117,20 @@ TEST(ConsoleTest, askForWallDensity_ReturnsCorrectInput) {
 
     ASSERT_TRUE(value.has_value());
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
+}
+
+TEST(ConsoleTest, printSelectedInputValue_WallDensity_PrintsCorrectMessage) {
+    testing::internal::CaptureStdout();
+
+    printSelectedInputValue(ParsedInput{50.5}, InputLabel::WallDensity);
+
+    std::string output = testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(output, "Using Wall value: 50.5\n");
+}
+
+TEST(InputTest, inputLabelToString_WallDensity_ReturnsWall) {
+    EXPECT_EQ(inputLabelToString(InputLabel::WallDensity), "Wall");
 }
 
 TEST(ConsoleTest, askForWallDensity_EmptyInput_ReturnsDefaultWallDensity) {
@@ -203,6 +231,20 @@ TEST(ConsoleTest, askForMudCount_ReturnsCorrectInput) {
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
 }
 
+TEST(ConsoleTest, printSelectedInputValue_MudDensity_PrintsCorrectMessage) {
+    testing::internal::CaptureStdout();
+
+    printSelectedInputValue(ParsedInput{25.0}, InputLabel::MudBlobDensity);
+
+    std::string output = testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(output, "Using Mud value: 25\n");
+}
+
+TEST(InputTest, inputLabelToString_MudDensity_ReturnsMud) {
+    EXPECT_EQ(inputLabelToString(InputLabel::MudBlobDensity), "Mud");
+}
+
 TEST(ConsoleTest, askForMudCount_EmptyInput_ReturnsDefaultMudCount) {
     std::istringstream input("\n");
     CinRedirect redirect(input);
@@ -300,6 +342,20 @@ TEST(ConsoleTest, askForWaterCount_ReturnsCorrectInput) {
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
 }
 
+TEST(ConsoleTest, printSelectedInputValue_WaterDensity_PrintsCorrectMessage) {
+    testing::internal::CaptureStdout();
+
+    printSelectedInputValue(ParsedInput{25.0}, InputLabel::WaterBlobDensity);
+
+    std::string output = testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(output, "Using Water value: 25\n");
+}
+
+TEST(InputTest, inputLabelToString_WaterDensity_ReturnsWater) {
+    EXPECT_EQ(inputLabelToString(InputLabel::WaterBlobDensity), "Water");
+}
+
 TEST(ConsoleTest, askForWaterCount_EmptyInput_ReturnsDefaultWaterCount) {
     std::istringstream input("\n");
     CinRedirect redirect(input);
@@ -383,4 +439,10 @@ TEST(ConsoleTest, askForWaterCount_CheckWhitespaceOnly) {
 
     ASSERT_TRUE(value.has_value());
     EXPECT_DOUBLE_EQ(value.value(), GenerationSettings{}.waterCount);
+}
+
+
+// -- other --
+TEST(InputTest, inputLabelToString_None_ReturnsNone) {
+    EXPECT_EQ(inputLabelToString(InputLabel::None), "None");
 }

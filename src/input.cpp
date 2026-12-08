@@ -10,6 +10,40 @@
 #include <cctype>
 #include <string>
 
+namespace {
+    std::optional<ParsedInput> getDefaultInputValue(InputLabel inputlabel) {
+        switch (inputlabel) {
+            case InputLabel::Seed: {
+                auto value = ParsedInput{generateRandomSeed()};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::WallDensity: {
+                auto value = ParsedInput{GenerationSettings{}.wallDensity};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::WaterBlobDensity: {
+                auto value = ParsedInput{GenerationSettings{}.waterCount};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::MudBlobDensity: {
+                auto value = ParsedInput{GenerationSettings{}.mudCount};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::None:
+                return std::nullopt;
+        }
+    }
+}
+
+
 std::optional<double> parseDouble(const std::string& input, double min, double max) {
     try {
         std::size_t pos = 0;
@@ -69,46 +103,54 @@ std::optional<unsigned int> parseSeed(const std::string& input) {
     }
 }
 
-std::optional<ParsedInput> parseInput(InputLabel inputlabel, const std::string& inputstring) {
+void printSelectedInputValue(const ParsedInput& value, InputLabel inputlabel) {
+    std::cout << "Using " << inputLabelToString(inputlabel)
+              << " value: ";
+
+    std::visit([](const auto& v) {
+        std::cout << v;
+    }, value);
+
+    std::cout << '\n';
+}
+
+std::optional<ParsedInput> parseUserInput(InputLabel inputlabel, const std::string& inputstring) {
     if (inputstring.empty()) {
-        switch (inputlabel) {
-            case InputLabel::Seed:
-                return ParsedInput{generateRandomSeed()};
-
-            case InputLabel::WallDensity:
-                return ParsedInput{GenerationSettings{}.wallDensity};
-
-            case InputLabel::WaterBlobDensity:
-                return ParsedInput{GenerationSettings{}.waterCount};
-
-            case InputLabel::MudBlobDensity:
-                return ParsedInput{GenerationSettings{}.mudCount};
-
-            case InputLabel::None:
-                return std::nullopt;
-        }
+        return getDefaultInputValue(inputlabel);
     }
+
+    std::optional<ParsedInput> value;
     switch (inputlabel) {
-        case (InputLabel::Seed): {
-            auto value = parseSeed(inputstring);
-            if (!value) return std::nullopt;
-            return ParsedInput{*value};
-        }
-        case (InputLabel::WallDensity): {
-            auto value = parseDouble(inputstring, minWallDensityRange, maxWallDensityRange);
-            if (!value) return std::nullopt;
-            return ParsedInput{*value};
-        }
+        case InputLabel::Seed:
+            if (auto seed = parseSeed(inputstring)) {
+                value = *seed;
+            }
+            break;
+
+        case InputLabel::WallDensity:
+            if (auto number = parseDouble(inputstring, minWallDensityRange, maxWallDensityRange)) {
+                value = *number;
+            }
+            break;
+
         case InputLabel::WaterBlobDensity:
-        case InputLabel::MudBlobDensity: {
-            auto value = parseDouble(inputstring, minBlobDensityRange, maxBlobDensityRange);
-            if (!value) return std::nullopt;
-            return ParsedInput{*value};
-        }
+        case InputLabel::MudBlobDensity:
+            if (auto number = parseDouble(inputstring, minBlobDensityRange, maxBlobDensityRange)) {
+                value = *number;
+            }
+            break;
+
         case InputLabel::None:
             return std::nullopt;
     }
-    return std::nullopt;
+
+    if (!value) {
+        return std::nullopt;
+    }
+
+    printSelectedInputValue(*value, inputlabel);
+
+    return value;
 }
 
 std::string trim(const std::string& input) {
@@ -127,4 +169,21 @@ std::string trim(const std::string& input) {
     }
 
     return std::string(start, end);
+}
+
+std::string inputLabelToString(InputLabel label) {
+    switch (label) {
+        case InputLabel::WaterBlobDensity:
+            return "Water";
+        case InputLabel::MudBlobDensity:
+            return "Mud";
+        case InputLabel::WallDensity:
+            return "Wall";
+        case InputLabel::None:
+            return "None";
+        case InputLabel::Seed:
+            return "Seed";
+        default:
+            return "Unknown";
+    }
 }
