@@ -179,6 +179,7 @@ std::optional<unsigned int> askForSeed() {
         }
         auto value = parseSeed(input);
         if (!value) continue;
+        printUsageValues(ParsedInput{*value}, InputLabel::Seed);
         return value;
     }
 }
@@ -198,6 +199,7 @@ std::optional<double> askForWallDensity() {
         }
         auto value = parseDouble(input, minWallDensityRange, maxWallDensityRange);
         if (!value) continue;
+        printUsageValues(ParsedInput{*value}, InputLabel::WallDensity);
         return value;
     }
 }
@@ -218,6 +220,7 @@ std::optional<double> askForMudCount() {
 
         auto value = parseDouble(input, minBlobDensityRange, maxBlobDensityRange);
         if (!value) continue;
+        printUsageValues(ParsedInput{*value}, InputLabel::MudBlobDensity);
         return value;
     }
 }
@@ -238,6 +241,7 @@ std::optional<double> askForWaterCount() {
 
         auto value = parseDouble(input, minBlobDensityRange, maxBlobDensityRange);
         if (!value) continue;
+        printUsageValues(ParsedInput{*value}, InputLabel::WaterBlobDensity);
         return value;
     }
 }
