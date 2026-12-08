@@ -33,7 +33,7 @@ struct GenerationSettings {
 std::optional<double> parseDouble(const std::string& input, double min, double max);
 unsigned int generateRandomSeed();
 std::optional<unsigned int> parseSeed(const std::string& input);
-void printUsageValues(const ParsedInput& value, InputLabel inputlabel);
-std::optional<ParsedInput> parseInput(InputLabel inputlabel, const std::string& inputstring);
+void printSelectedInputValue(const ParsedInput& value, InputLabel inputlabel);
+std::optional<ParsedInput> parseUserInput(InputLabel inputlabel, const std::string& inputstring);
 std::string trim(const std::string& input);
 std::string inputLabelToString(InputLabel label);

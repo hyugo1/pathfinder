@@ -53,10 +53,10 @@ TEST(ConsoleTest, askForSeed_ReturnsCorrectInput) {
     EXPECT_NE(output.find("Enter a seed"), std::string::npos);
 }
 
-TEST(ConsoleTest, printUsageValues_Seed_PrintsCorrectMessage) {
+TEST(ConsoleTest, printSelectedInputValue_Seed_PrintsCorrectMessage) {
     testing::internal::CaptureStdout();
 
-    printUsageValues(ParsedInput{12345u}, InputLabel::Seed);
+    printSelectedInputValue(ParsedInput{12345u}, InputLabel::Seed);
 
     std::string output = testing::internal::GetCapturedStdout();
 
@@ -119,10 +119,10 @@ TEST(ConsoleTest, askForWallDensity_ReturnsCorrectInput) {
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
 }
 
-TEST(ConsoleTest, printUsageValues_WallDensity_PrintsCorrectMessage) {
+TEST(ConsoleTest, printSelectedInputValue_WallDensity_PrintsCorrectMessage) {
     testing::internal::CaptureStdout();
 
-    printUsageValues(ParsedInput{50.5}, InputLabel::WallDensity);
+    printSelectedInputValue(ParsedInput{50.5}, InputLabel::WallDensity);
 
     std::string output = testing::internal::GetCapturedStdout();
 
@@ -231,10 +231,10 @@ TEST(ConsoleTest, askForMudCount_ReturnsCorrectInput) {
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
 }
 
-TEST(ConsoleTest, printUsageValues_MudDensity_PrintsCorrectMessage) {
+TEST(ConsoleTest, printSelectedInputValue_MudDensity_PrintsCorrectMessage) {
     testing::internal::CaptureStdout();
 
-    printUsageValues(ParsedInput{25.0}, InputLabel::MudBlobDensity);
+    printSelectedInputValue(ParsedInput{25.0}, InputLabel::MudBlobDensity);
 
     std::string output = testing::internal::GetCapturedStdout();
 
@@ -342,10 +342,10 @@ TEST(ConsoleTest, askForWaterCount_ReturnsCorrectInput) {
     EXPECT_DOUBLE_EQ(value.value(), 4.0);
 }
 
-TEST(ConsoleTest, printUsageValues_WaterDensity_PrintsCorrectMessage) {
+TEST(ConsoleTest, printSelectedInputValue_WaterDensity_PrintsCorrectMessage) {
     testing::internal::CaptureStdout();
 
-    printUsageValues(ParsedInput{25.0}, InputLabel::WaterBlobDensity);
+    printSelectedInputValue(ParsedInput{25.0}, InputLabel::WaterBlobDensity);
 
     std::string output = testing::internal::GetCapturedStdout();
 

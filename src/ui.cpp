@@ -338,7 +338,7 @@ std::ostream& operator<<(std::ostream& os, const GenerationSettings& settings) {
 void UI::handleEnter(GenerationSettings& generationState) {
     for (InputBox& i : inputboxList) {
         if (focusedInput != i.label) continue;
-            auto result = parseInput(focusedInput, i.inputtext);
+            auto result = parseUserInput(focusedInput, i.inputtext);
 
             if (!result) {
                 std::cout << "Please correct your input.\n";

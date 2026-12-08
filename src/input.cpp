@@ -10,6 +10,40 @@
 #include <cctype>
 #include <string>
 
+namespace {
+    std::optional<ParsedInput> getDefaultInputValue(InputLabel inputlabel) {
+        switch (inputlabel) {
+            case InputLabel::Seed: {
+                auto value = ParsedInput{generateRandomSeed()};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::WallDensity: {
+                auto value = ParsedInput{GenerationSettings{}.wallDensity};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::WaterBlobDensity: {
+                auto value = ParsedInput{GenerationSettings{}.waterCount};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::MudBlobDensity: {
+                auto value = ParsedInput{GenerationSettings{}.mudCount};
+                printSelectedInputValue(value, inputlabel);
+                return value;
+            }
+
+            case InputLabel::None:
+                return std::nullopt;
+        }
+    }
+}
+
+
 std::optional<double> parseDouble(const std::string& input, double min, double max) {
     try {
         std::size_t pos = 0;
@@ -69,7 +103,7 @@ std::optional<unsigned int> parseSeed(const std::string& input) {
     }
 }
 
-void printUsageValues(const ParsedInput& value, InputLabel inputlabel) {
+void printSelectedInputValue(const ParsedInput& value, InputLabel inputlabel) {
     std::cout << "Using " << inputLabelToString(inputlabel)
               << " value: ";
 
@@ -80,39 +114,12 @@ void printUsageValues(const ParsedInput& value, InputLabel inputlabel) {
     std::cout << '\n';
 }
 
-std::optional<ParsedInput> parseInput(InputLabel inputlabel, const std::string& inputstring) {
+std::optional<ParsedInput> parseUserInput(InputLabel inputlabel, const std::string& inputstring) {
     if (inputstring.empty()) {
-        switch (inputlabel) {
-            case InputLabel::Seed: {
-                auto value = ParsedInput{generateRandomSeed()};
-                printUsageValues(value, inputlabel);
-                return value;
-            }
-
-            case InputLabel::WallDensity: {
-                auto value = ParsedInput{GenerationSettings{}.wallDensity};
-                printUsageValues(value, inputlabel);
-                return value;
-            }
-
-            case InputLabel::WaterBlobDensity: {
-                auto value = ParsedInput{GenerationSettings{}.waterCount};
-                printUsageValues(value, inputlabel);
-                return value;
-            }
-
-            case InputLabel::MudBlobDensity: {
-                auto value = ParsedInput{GenerationSettings{}.mudCount};
-                printUsageValues(value, inputlabel);
-                return value;
-            }
-
-            case InputLabel::None:
-                return std::nullopt;
-        }
+        return getDefaultInputValue(inputlabel);
     }
+
     std::optional<ParsedInput> value;
-    
     switch (inputlabel) {
         case InputLabel::Seed:
             if (auto seed = parseSeed(inputstring)) {
@@ -141,7 +148,7 @@ std::optional<ParsedInput> parseInput(InputLabel inputlabel, const std::string& 
         return std::nullopt;
     }
 
-    printUsageValues(*value, inputlabel);
+    printSelectedInputValue(*value, inputlabel);
 
     return value;
 }
