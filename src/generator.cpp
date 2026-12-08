@@ -2,16 +2,35 @@
 #include <random>
 #include <queue>
 #include <array>
-#include <cmath>
 #include <iostream>
-#include <cstdlib>
 #include "grid.hpp"
-#include "input.hpp"
+
+namespace {
+    constexpr double MIN_PROBABILITY = 0.0;
+    constexpr double MAX_PROBABILITY = 1.0;
+
+    constexpr double DEFAULT_TERRAIN_INITIAL_PROBABILITY = 0.5;
+    constexpr double DEFAULT_TERRAIN_DECAY_RATE = 0.1;
+
+    constexpr double PERCENTAGE_CONVERSION = 100.0;
+
+    constexpr int MIN_OPEN_CELLS = 2;
+    constexpr int INITIAL_DISTANCE = 0;
+
+    constexpr int NEIGHBOUR_COUNT = 4;
+
+    constexpr std::array<Position, NEIGHBOUR_COUNT> DIRECTIONS = {{
+        {-1, 0}, // Up
+        {1, 0},  // Down
+        {0, -1}, // Left
+        {0, 1}   // Right
+    }};
+}
 
 Grid generateRandomGrid(int rows, int cols, double wallDensity, double mudCount, double waterCount, unsigned int seed) {
     if (rows <= 0 || cols <= 0) return {};
     std::mt19937 rng(seed);
-    std::uniform_real_distribution<double> dist(0.0, 1.0);// squash the long range into 0 to 1.
+    std::uniform_real_distribution<double> dist(MIN_PROBABILITY, MAX_PROBABILITY);
 
     std::cout << "using Wall Density: " << wallDensity << '\n';
     std::cout << "using mudCount: " << mudCount << '\n';
@@ -22,7 +41,7 @@ Grid generateRandomGrid(int rows, int cols, double wallDensity, double mudCount,
     std::vector<Position> openCells;
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
-            if (dist(rng) < (wallDensity / 100)) { // convert wallDensity to match dist
+            if (dist(rng) < (wallDensity / PERCENTAGE_CONVERSION)) {
                 grid[r][c] = CellType::Wall;
             } else {
                 openCells.emplace_back(r, c);
@@ -30,15 +49,15 @@ Grid generateRandomGrid(int rows, int cols, double wallDensity, double mudCount,
         }
     }
 
-    if (openCells.size() < 2) {
-        return grid; // or report failure
+    if (openCells.size() < MIN_OPEN_CELLS) {
+        return grid;
     }
 
     std::uniform_int_distribution<std::size_t> indexDist(0, openCells.size() - 1);
     for (int i = 0; i < mudCount; ++i)
-        frontierGrowth(grid, rng, 0.5, 0.1, CellType::Mud);
+        frontierGrowth(grid, rng, DEFAULT_TERRAIN_INITIAL_PROBABILITY, DEFAULT_TERRAIN_DECAY_RATE, CellType::Mud);
     for (int i = 0; i < waterCount; ++i)
-        frontierGrowth(grid, rng, 0.5, 0.1, CellType::Water);
+        frontierGrowth(grid, rng, DEFAULT_TERRAIN_INITIAL_PROBABILITY, DEFAULT_TERRAIN_DECAY_RATE, CellType::Water);
 
     Position start;
     
@@ -57,9 +76,9 @@ Grid generateRandomGrid(int rows, int cols, double wallDensity, double mudCount,
 }
 
 void frontierGrowth(Grid& grid, std::mt19937& rng, double initialProbability, double decayRate, CellType terrainType) {
-    std::uniform_real_distribution<double> dist(0.0, 1.0);
+    std::uniform_real_distribution<double> dist(MIN_PROBABILITY, MAX_PROBABILITY);
     std::queue<std::pair<Position, int>> q;
-    int startDistance = 0;
+    int startDistance = INITIAL_DISTANCE;
     Position start;
     do {
         start = {rng() % grid.size(), rng() % grid[0].size()};
@@ -67,10 +86,6 @@ void frontierGrowth(Grid& grid, std::mt19937& rng, double initialProbability, do
     
     q.push({start, startDistance});
     grid[start.first][start.second] = terrainType;
-
-    static const std::array<Position, 4> DIRECTIONS = {
-        Position{-1, 0}, Position{1, 0}, Position{0, -1}, Position{0, 1}
-    };
 
     while (!q.empty()) {
         auto [current, distance] = q.front();
