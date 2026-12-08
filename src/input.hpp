@@ -2,11 +2,7 @@
  
 #include <optional>
 #include <string>
-#include <vector>
 #include <variant>
-#include "algorithms.hpp"
-#include "appstate.hpp"
-#include "input.hpp"
 
 enum class InputLabel {
     None,

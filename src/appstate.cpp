@@ -1,7 +1,13 @@
 // appstate.cpp
 
 #include "appstate.hpp"
+#include "algorithms.hpp"
+#include "grid.hpp" 
+#include <chrono>      // std::chrono::steady_clock, duration
+#include <functional>  // std::function
+#include <ratio>       // std::milli
 #include <iostream>
+#include <vector>
 
 void resetAnimationStates(AnimationState& animationState) {
     animationState.animatedGrid = std::vector<std::vector<bool>>(ROWS, std::vector<bool>(COLS, false));

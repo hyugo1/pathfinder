@@ -1,8 +1,10 @@
 #pragma once
 
 #include "../appstate.hpp"
+#include "../input.hpp"
 #include "../ui.hpp"
-#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Window/Event.hpp>
 #include <optional>
 
 class InputController {

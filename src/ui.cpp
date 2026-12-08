@@ -4,15 +4,21 @@
 #include "console.hpp"
 #include "algorithms.hpp"
 #include "input.hpp"
+#include "appstate.hpp"
  
 #include <iomanip>
 #include <iostream>
 #include <algorithm>
-#include <random>
 #include <sstream>
-#include <array>
 #include <string>
 #include <optional>
+#include <stdexcept>
+#include <SFML/System/Vector2.hpp>  
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Text.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Window/Mouse.hpp>
 
 UI::UI() {
     const float x = COLS * CELL_SIZE + UILayout::PANEL_GAP;

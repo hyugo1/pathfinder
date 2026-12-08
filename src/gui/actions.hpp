@@ -1,6 +1,8 @@
 #pragma once
 #include "../appstate.hpp"
 #include "../ui.hpp"
+#include "../input.hpp"
+#include "../algorithms.hpp"
 
 void toggleDelay();
 void clearAll(AppState& appState, AnimationState& animationState);

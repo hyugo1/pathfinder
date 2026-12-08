@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <cstddef>
 
 namespace {
     std::optional<ParsedInput> getDefaultInputValue(InputLabel inputlabel) {

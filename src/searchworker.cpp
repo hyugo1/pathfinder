@@ -7,7 +7,9 @@
 #include <chrono>
 #include <iostream>
 #include <utility>
-#include <atomic>
+
+#include <ratio>             // std::milli
+#include "algorithms.hpp"
 #include "searchworker.hpp"
 
 SearchWorker::SearchWorker() : thread_(&SearchWorker::threadLoop, this) {} // starts the worker thread

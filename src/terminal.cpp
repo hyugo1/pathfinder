@@ -7,8 +7,9 @@
 #include <string>
 #include <fstream>
 #include <optional>
-#include <filesystem>
 #include <iostream>
+#include <vector>
+#include <cstddef>
 
 std::string parseLine(const std::string& line) {
     std::string result;
