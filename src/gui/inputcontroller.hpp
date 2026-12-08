@@ -11,6 +11,7 @@ public:
                     GenerationSettings& settings, UI& ui, sf::RenderWindow& window);
 
     void handleKeyboardEvent(const std::optional<sf::Event>& event);
+    void handleMouseClick(const std::optional<sf::Event>& event);
     void handleTextInputEvent(const std::optional<sf::Event>& event);
     void handleMouseEvent(const std::optional<sf::Event>& event);
 

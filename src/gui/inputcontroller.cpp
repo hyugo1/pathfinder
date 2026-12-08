@@ -20,10 +20,23 @@ void InputController::handleKeyboardEvent(const std::optional<sf::Event>& event)
     }
 }
 
-void InputController::handleTextInputEvent(const std::optional<sf::Event>& event) {
-    if (!event.has_value()) {
-        return;
+void InputController::handleMouseClick(const std::optional<sf::Event>& event) {
+    if (!event.has_value()) return;
+
+    if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
+        if (mousePressed->button != sf::Mouse::Button::Left) return;
+
+        sf::Vector2f world = window_.mapPixelToCoords(mousePressed->position);
+        sf::Vector2i logicalPos = static_cast<sf::Vector2i>(world);
+
+        UiAction action = ui_.handleClick(logicalPos);
+        applyUiAction(appState_, animationState_, settings_, action, ui_);
+        ui_.handleInputBoxClick(logicalPos);
     }
+}
+
+void InputController::handleTextInputEvent(const std::optional<sf::Event>& event) {
+    if (!event.has_value()) return;
     
     if (const auto* textEntered = event->getIf<sf::Event::TextEntered>()) {
         if (textEntered->unicode == 8) {
@@ -39,6 +52,8 @@ void InputController::handleTextInputEvent(const std::optional<sf::Event>& event
 }
 
 void InputController::handleMouseEvent(const std::optional<sf::Event>& event) {
+    if (!event.has_value()) return;
+    
     if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
         sf::Vector2f world = window_.mapPixelToCoords(mousePressed->position);
         int col = static_cast<int>(world.x) / CELL_SIZE;

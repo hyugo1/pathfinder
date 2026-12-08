@@ -67,47 +67,6 @@ namespace {
         }
     }
 
-    void selectAlgorithm(AppState& appState, UI& ui, Algorithm algo) {
-        ui.log("Selected: " + algorithmName(algo) + ".\n");
-        printAlgorithmName(algo);
-        appState.chosenAlgo = algo;
-        appState.gridChanged = true;
-        appState.statsRequested = true;
-    }
-
-    void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui) {
-        switch (action) {
-            case UiAction::Clear:
-                ui.log("Clearing grid.\n");
-                clearAll(appState, animationState);
-                break;
-            case UiAction::Generate:
-                ui.log("Generating new grid...\n");
-                regenerateGrid(appState, animationState, generationState);
-                break;
-            case UiAction::SelectDFS:
-                selectAlgorithm(appState, ui, Algorithm::DFS);
-                break;
-            case UiAction::SelectBFS:
-                selectAlgorithm(appState, ui, Algorithm::BFS);
-                break;
-            case UiAction::SelectAStar:
-                selectAlgorithm(appState, ui, Algorithm::AStar);
-                break;
-            case UiAction::SelectDijkstra:
-                selectAlgorithm(appState, ui, Algorithm::Dijkstra);
-                break;
-            case UiAction::ToggleDelay:
-                ui.log("Toggling delay.\n");
-                toggleDelay();
-                break;
-            case UiAction::ToggleSeedLock:
-                break;
-            case UiAction::None:
-                break;
-        }
-    }
-
     sf::Vector2u logicalWindowSize() {
         return {COLS * CELL_SIZE + UILayout::PANEL_WIDTH, ROWS * CELL_SIZE};
     }
@@ -147,17 +106,9 @@ namespace {
         return window;
     }
 
-    void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, GenerationSettings& generationState, bool threadedMode, SearchWorker& worker, UI& ui, InputController input) {
+    void processGUIFrame(sf::RenderWindow& window, AppState& appState, AnimationState& animationState, bool threadedMode, SearchWorker& worker, InputController input) {
         while (const std::optional<sf::Event> event = window.pollEvent()) {
-            if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-                if (mousePressed->button == sf::Mouse::Button::Left) {
-                    sf::Vector2f world = window.mapPixelToCoords(mousePressed->position);
-                    sf::Vector2i logicalPos = static_cast<sf::Vector2i>(world);
-                    UiAction action = ui.handleClick(logicalPos);
-                    applyUiAction(appState, animationState, generationState, action, ui);
-                    ui.handleInputBoxClick(logicalPos);
-                }
-            }
+
             if (event->is<sf::Event::Closed>())
                 window.close();
 
@@ -166,6 +117,7 @@ namespace {
 
             input.handleKeyboardEvent(event);
             input.handleTextInputEvent(event);
+            input.handleMouseClick(event);
             input.handleMouseEvent(event);
         }
 
@@ -211,7 +163,7 @@ void runGuiMode(AppState& appState, bool threadedMode) {
     while (window.isOpen()) {
 
         // --- EVENT ---
-        processGUIFrame(window, appState, animationState, generationState, threadedMode, worker, ui, input);
+        processGUIFrame(window, appState, animationState, threadedMode, worker, input);
 
         // --- RENDER ---
         window.clear(sf::Color(244, 246, 250));

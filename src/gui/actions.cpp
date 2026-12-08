@@ -2,6 +2,7 @@
 #include "../searchworker.hpp"
 #include "../ui.hpp"
 #include "../generator.hpp"
+#include "../console.hpp"
 #include <iostream>
 
 void toggleDelay() {
@@ -40,4 +41,45 @@ void clearAll(AppState& appState, AnimationState& animationState) {
     resetGrid(appState.grid);
     resetSearchState(appState.result, animationState);
     ++appState.latestVersion; 
+}
+
+void selectAlgorithm(AppState& appState, UI& ui, Algorithm algo) {
+    ui.log("Selected: " + algorithmName(algo) + ".\n");
+    printAlgorithmName(algo);
+    appState.chosenAlgo = algo;
+    appState.gridChanged = true;
+    appState.statsRequested = true;
+}
+
+void applyUiAction(AppState& appState, AnimationState& animationState, GenerationSettings& generationState, UiAction action, UI& ui) {
+    switch (action) {
+        case UiAction::Clear:
+            ui.log("Clearing grid.\n");
+            clearAll(appState, animationState);
+            break;
+        case UiAction::Generate:
+            ui.log("Generating new grid...\n");
+            regenerateGrid(appState, animationState, generationState);
+            break;
+        case UiAction::SelectDFS:
+            selectAlgorithm(appState, ui, Algorithm::DFS);
+            break;
+        case UiAction::SelectBFS:
+            selectAlgorithm(appState, ui, Algorithm::BFS);
+            break;
+        case UiAction::SelectAStar:
+            selectAlgorithm(appState, ui, Algorithm::AStar);
+            break;
+        case UiAction::SelectDijkstra:
+            selectAlgorithm(appState, ui, Algorithm::Dijkstra);
+            break;
+        case UiAction::ToggleDelay:
+            ui.log("Toggling delay.\n");
+            toggleDelay();
+            break;
+        case UiAction::ToggleSeedLock:
+            break;
+        case UiAction::None:
+            break;
+    }
 }
