@@ -1,5 +1,17 @@
 #include "inputcontroller.hpp"
 #include "actions.hpp"
+#include "../input.hpp"
+#include "../appstate.hpp"
+#include "../ui.hpp"
+#include "../grid.hpp" 
+
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Keyboard.hpp>
+#include <SFML/Window/Mouse.hpp>
+#include <SFML/System/Vector2.hpp>
+
+#include <optional>
 
 InputController::InputController(AppState& appState, AnimationState& animationState,
                                  GenerationSettings& settings, UI& ui, sf::RenderWindow& window)

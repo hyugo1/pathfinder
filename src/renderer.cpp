@@ -4,15 +4,21 @@
 #include "grid.hpp"
 #include "console.hpp"
 #include "renderer.hpp"
-#include "generator.hpp"
 #include "ui.hpp"
+#include "input.hpp"
 #include "gui/inputcontroller.hpp"
-#include "gui/actions.hpp"
-#include <SFML/Graphics.hpp>
 #include <chrono>
-#include <iostream>
 #include <optional>
 #include <thread>
+#include <algorithm>                          // std::min
+
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/View.hpp>
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Window/ContextSettings.hpp>
+#include <SFML/Window/WindowEnums.hpp>        // sf::Style, sf::State
+#include <SFML/Window/Event.hpp>
 
 namespace {
     void setCellColor(sf::RectangleShape& cell, CellType cellType, const AnimationState& animationState, int row, int col) {

@@ -1,7 +1,6 @@
 #pragma once
 #include <optional>
 #include <string>
-#include "appstate.hpp"
 #include "grid.hpp"
 #include "algorithms.hpp"
 

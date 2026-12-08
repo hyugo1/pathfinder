@@ -1,12 +1,12 @@
 //main.cpp
-#include <iostream>
 
 #include "console.hpp"
 #include "terminal.hpp"
 #include "renderer.hpp"
 #include "appstate.hpp"
 #include "grid.hpp"
-#include "ui.hpp"
+
+#include <vector>
 
 void runApp(AppState& appState) {
     if (askForModeChoice() == 1) {

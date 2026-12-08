@@ -4,7 +4,8 @@
 #include <array>
 #include <vector>
 #include <algorithm>
-#include <iostream>
+#include <utility>  // std::pair
+#include <cstddef>
 #include "grid.hpp"
 
 namespace {

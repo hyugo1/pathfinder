@@ -1,6 +1,7 @@
 #include "grid.hpp"
 #include <algorithm>
 #include <vector>
+#include <utility>  // std::pair
 #include <optional>
 
 namespace {

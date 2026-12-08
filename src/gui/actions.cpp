@@ -3,6 +3,10 @@
 #include "../ui.hpp"
 #include "../generator.hpp"
 #include "../console.hpp"
+#include "../appstate.hpp"
+#include "../input.hpp"
+#include "../grid.hpp"
+#include "../algorithms.hpp"
 #include <iostream>
 
 void toggleDelay() {

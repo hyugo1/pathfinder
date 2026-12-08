@@ -56,3 +56,7 @@ add_subdirectory(tests)
 #       src/searchworker.cpp src/algorithms.cpp src/grid.cpp src/ui.cpp src/generator.cpp\
 #       -o pathfinder \
 #       -lsfml-graphics -lsfml-window -lsfml-system -pthread
+
+# /opt/homebrew/opt/llvm/bin/clang-tidy -checks='-*,misc-include-cleaner' \
+#   $(find src -name '*.cpp' -o -name '*.hpp') \
+#   -- -std=c++17 -Isrc -I/opt/homebrew/include

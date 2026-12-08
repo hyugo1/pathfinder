@@ -1,11 +1,13 @@
 #pragma once
  
-#include <SFML/Graphics.hpp>
-#include <optional>
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Font.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/System/Vector2.hpp>  
 #include <string>
 #include <vector>
 #include <deque>
-#include "algorithms.hpp"
 #include "appstate.hpp"
 #include "input.hpp"
 

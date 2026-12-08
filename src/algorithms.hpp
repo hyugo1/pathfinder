@@ -3,6 +3,7 @@
 #include "grid.hpp"
 #include <vector>
 #include <array>
+#include <optional>
 
 enum class Algorithm { None, DFS, BFS, AStar, Dijkstra };
 

@@ -6,6 +6,7 @@
 #include "algorithms.hpp"
 #include <chrono>
 #include <functional>
+#include <vector>
 
 
 constexpr int ANIMATION_INTERVAL_MS = 1;

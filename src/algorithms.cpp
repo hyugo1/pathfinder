@@ -3,14 +3,14 @@
 #include "grid.hpp"
 #include <queue>
 #include <stack>
-#include <array>
 #include <algorithm>
 #include <limits>
 #include <iostream>
 #include <functional>
-#include <ios>
 #include <cstdlib>
 #include <utility>
+#include <vector>
+#include <optional>
 
 namespace {
     bool isValidSearchRequest(const Grid& grid, Position start, Position end) {
